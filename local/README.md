@@ -1,6 +1,6 @@
 # Local Edition
 
-The first Local Edition milestone builds an Ubuntu 24.04 Noble root filesystem archive.
+The first Local Edition milestone builds an Ubuntu 24.04 Noble root filesystem archive with XFCE, XFCE Terminal, LightDM, NetworkManager and common command-line tools.
 
 ## Build
 
