@@ -1,0 +1,27 @@
+name: Validate OpenWeb Linux foundation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate local build script
+        run: bash -n local/build-rootfs.sh
+      - name: Validate release metadata
+        run: python3 -m json.tool shared/release.json >/dev/null
+      - name: Check core files
+        run: |
+          test -s README.md
+          test -s core/README.md
+          test -s local/README.md
+          test -s web/README.md
+          test -s docs/ARCHITECTURE.md
