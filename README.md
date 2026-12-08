@@ -10,6 +10,7 @@
 - **Web Edition:** boot a Linux environment inside the browser using a browser-compatible x86 emulator/runtime. Static hosting serves the application and boot assets; it does not run a permanent Linux server. Browser sandbox limits apply, and the web edition cannot access the host computer's arbitrary files or devices.
 - **Local Edition:** run as a native Linux installation or local system environment, with real Linux processes and filesystem access granted by the user.
 - **Shared definition:** keep release metadata, default packages, desktop configuration and product settings in shared project files.
+- **GitHub cloud save:** signing in with GitHub is optional and exists to back up and restore the user's workspaces, project files and saved session checkpoints across devices. It is not the Linux desktop login. Local files remain available offline, and GitHub sync must never be the only copy.
 - **No mandatory hosted backend:** remote servers may be optional services, never a prerequisite for basic local use or browser boot.
 - **Honest capabilities:** a browser shell must never pretend to be Bash. Until a Linux runtime has booted, the UI must identify itself as a launcher, not a working OS.
 
@@ -41,8 +42,8 @@ On a Debian/Ubuntu x86_64 build machine, install `debootstrap`, then run:
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y debootstrap ca-certificates
-./local/build-rootfs.sh
+sudo apt-get install -y debootstrap zstd ca-certificates systemd
+sudo ./local/build-rootfs.sh
 ```
 
 The script creates a compressed Ubuntu 24.04 (Noble) root-filesystem archive under `dist/`. It does not overwrite the host OS, repartition disks, or install a bootloader. This is a build artifact for the next local-runtime milestone, not yet a bootable ISO.
@@ -61,9 +62,13 @@ OPENWEB_SUITE=noble OPENWEB_ARCH=amd64 OPENWEB_MIRROR=https://archive.ubuntu.com
 4. Keep host integration explicit and permission-based.
 5. Never expose a Docker socket, host root filesystem, administrator token or unrestricted host shell to a public browser session.
 
+## GitHub account and saved sessions
+
+GitHub sign-in is for cloud-saving work, projects and restorable session checkpoints. It is separate from the Linux user account. Local persistence works without GitHub; connected users can sync selected workspaces to a dedicated private repository and restore them later. Checkpoints restore saved files and serializable interface state, not live RAM or running processes. See [docs/GITHUB_SYNC.md](docs/GITHUB_SYNC.md) for the authentication, privacy and sync contract.
+
 ## Legacy backend
 
-The existing `backend/` directory, GitHub OAuth flow, Docker/NELRoot runtime selection and old terminal page are retained temporarily for reference during migration. They are not part of the new boot path. Do not deploy them as a prerequisite for OpenWeb Linux.
+The existing `backend/` directory, old GitHub OAuth flow, Docker/NELRoot runtime selection and old terminal page are retained temporarily for reference during migration. They are not part of the new boot path. Do not deploy them as a prerequisite for OpenWeb Linux.
 
 ## License
 
