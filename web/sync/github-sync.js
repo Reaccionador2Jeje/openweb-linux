@@ -1,3 +1,5 @@
+import { normalizeWorkspacePath } from "./workspace-store.js";
+
 const API = "https://api.github.com";
 const MAX_FILES_PER_SYNC = 500;
 
@@ -57,9 +59,7 @@ export async function syncWorkspaceSnapshot({ owner, repo, branch, workspaceId, 
     { path: "manifest.json", content: JSON.stringify(manifest, null, 2), encoding: "utf-8" }
   ];
   for (const entry of entries) {
-    if (entry.path.startsWith("/") || entry.path.split("/").some(part => part === ".." || part === "")) {
-      throw new TypeError("Unsafe path in workspace snapshot");
-    }
+    normalizeWorkspacePath(entry.path);
     const blob = await request(token, `/repos/${owner}/${repo}/git/blobs`, {
       method: "POST",
       body: JSON.stringify({ content: entry.content, encoding: entry.encoding })
@@ -86,4 +86,34 @@ export async function syncWorkspaceSnapshot({ owner, repo, branch, workspaceId, 
     body: JSON.stringify({ sha: commit.sha, force: false })
   });
   return { commit: commit.sha, files: snapshot.files.length, repository: `${owner}/${repo}`, branch };
+}
+
+export async function downloadWorkspaceSnapshot({ owner, repo, branch, workspaceId, token }) {
+  if (!/^[a-zA-Z0-9_-]{1,80}$/.test(workspaceId)) throw new TypeError("Invalid workspace ID");
+  const ref = await request(token, `/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
+  const commit = await request(token, `/repos/${owner}/${repo}/git/commits/${ref.object.sha}`);
+  const tree = await request(token, `/repos/${owner}/${repo}/git/trees/${commit.tree.sha}?recursive=1`);
+  if (tree.truncated) throw new Error("Repository tree is too large to safely restore");
+  const prefix = `workspaces/${workspaceId}/`;
+  const manifestEntry = tree.tree.find(item => item.path === prefix + "manifest.json" && item.type === "blob");
+  if (!manifestEntry) throw new Error("No saved workspace found in this repository");
+  const manifestBlob = await request(token, `/repos/${owner}/${repo}/git/blobs/${manifestEntry.sha}`);
+  const manifestText = atob(manifestBlob.content.replace(/\\s/g, ""));
+  const manifest = JSON.parse(decodeURIComponent(escape(manifestText)));
+  if (manifest.format !== "openweb-workspace" || manifest.schemaVersion !== 1 ||
+      manifest.workspaceId !== workspaceId || !Array.isArray(manifest.files)) {
+    throw new Error("Remote workspace manifest is invalid");
+  }
+  const files = [];
+  for (const file of manifest.files) {
+    const relativePath = normalizeWorkspacePath(file.path);
+    const entry = tree.tree.find(item => item.path === prefix + relativePath && item.type === "blob");
+    if (!entry) throw new Error("Missing remote workspace file: " + relativePath);
+    const blob = await request(token, `/repos/${owner}/${repo}/git/blobs/${entry.sha}`);
+    files.push({ ...file, path: relativePath, contentBase64: blob.content.replace(/\\s/g, "") });
+  }
+  return {
+    format: "openweb-workspace", schemaVersion: 1, workspaceId,
+    createdAt: manifest.createdAt, metadata: manifest.metadata || {}, files
+  };
 }
