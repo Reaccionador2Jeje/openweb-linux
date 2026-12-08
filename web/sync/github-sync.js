@@ -87,7 +87,7 @@ export async function syncWorkspaceSnapshot({ owner, repo, branch, workspaceId, 
     method: "POST",
     body: JSON.stringify({ tree })
   });
-  const newTree = await request(token, `/repos/${owner}/${repo}/git/trees`, {
+  const newTree = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees`, {
     method: "POST",
     body: JSON.stringify({
       base_tree: baseCommit.tree.sha,
@@ -116,8 +116,8 @@ export async function downloadWorkspaceSnapshot({ owner, repo, branch, workspace
   const manifestEntry = tree.tree.find(item => item.path === prefix + "manifest.json" && item.type === "blob");
   if (!manifestEntry) throw new Error("No saved workspace found in this repository");
   const manifestBlob = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/blobs/${manifestEntry.sha}`);
-  const manifestText = atob(manifestBlob.content.replace(/\\s/g, ""));
-  const manifest = JSON.parse(decodeURIComponent(escape(manifestText)));
+  const manifestBytes = Uint8Array.from(atob(manifestBlob.content.replace(/\\s/g, "")), char => char.charCodeAt(0));
+  const manifest = JSON.parse(new TextDecoder().decode(manifestBytes));
   if (manifest.format !== "openweb-workspace" || manifest.schemaVersion !== 1 ||
       manifest.workspaceId !== workspaceId || !Array.isArray(manifest.files)) {
     throw new Error("Remote workspace manifest is invalid");
