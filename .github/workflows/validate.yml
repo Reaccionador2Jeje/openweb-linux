@@ -18,7 +18,9 @@ jobs:
         run: |
           bash -n local/build-rootfs.sh
           bash -n local/first-boot-setup.sh
-      - name: Test workspace storage path validation\n        run: node --test web/sync/workspace-store.test.mjs\n      - name: Validate release metadata
+      - name: Test workspace storage path validation
+        run: node --test web/sync/workspace-store.test.mjs
+      - name: Validate release metadata
         run: python3 -m json.tool shared/release.json >/dev/null
       - name: Check core files
         run: |
@@ -26,5 +28,8 @@ jobs:
           test -s core/README.md
           test -s local/README.md
           test -s local/first-boot-setup.sh
-          test -s web/README.md\n          test -s web/sync/workspace-store.js\n          test -s web/sync/github-sync.js\n          test -s web/sync/README.md
+          test -s web/README.md
+          test -s web/sync/workspace-store.js
+          test -s web/sync/github-sync.js
+          test -s web/sync/README.md
           test -s docs/ARCHITECTURE.md
