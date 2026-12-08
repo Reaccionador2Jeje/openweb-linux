@@ -1,111 +1,70 @@
-# OpenWeb Linux — TTY
+# OpenWeb Linux
 
-**OpenWeb Linux is a fullscreen terminal interface for isolated Ubuntu containers powered by Docker.** The browser renders xterm.js; a Node.js backend creates one short-lived Docker container per terminal session. NELRoot remains an experimental alternative.
+**OpenWeb Linux is an Ubuntu-based operating system with two delivery modes: Web and Local.** The project is being rebuilt around a shared system definition instead of a permanently running remote terminal server.
 
-[Open the GitHub Pages demo](https://reaccionador2jeje.github.io/openweb-linux/) · [Source code](https://github.com/Reaccionador2Jeje/openweb-linux) · [Backend setup](backend/README.md) · [Android Local Mode](docs/ANDROID-LOCAL-MODE.md)
+> **Development status:** architecture reset / foundation stage. The current GitHub Pages terminal and its Docker/NELRoot backend are legacy components. They are not the new system core. A real Ubuntu userspace, graphical desktop, browser-side boot and native local boot are separate milestones; this repository does not yet claim that all four are complete.
 
-> **Status:** The web frontend offers a runtime picker: Local PRoot connects to the backend on the same Android device; Remote Host connects to the configured hosted backend. The actual runtime (Docker, NELRoot or PRoot) is selected by backend configuration, never by an untrusted browser parameter. Access is restricted to GitHub usernames explicitly approved by the administrator. A separate Docker Engine must be configured; the Render container does not provide its host Docker socket.
+## Product goals
 
-## TTY interface
+- **Ubuntu base:** use Ubuntu Noble (24.04 LTS) userspace and packages.
+- **Web Edition:** boot a Linux environment inside the browser using a browser-compatible x86 emulator/runtime. Static hosting serves the application and boot assets; it does not run a permanent Linux server. Browser sandbox limits apply, and the web edition cannot access the host computer's arbitrary files or devices.
+- **Local Edition:** run as a native Linux installation or local system environment, with real Linux processes and filesystem access granted by the user.
+- **Shared definition:** keep release metadata, default packages, desktop configuration and product settings in shared project files.
+- **No mandatory hosted backend:** remote servers may be optional services, never a prerequisite for basic local use or browser boot.
+- **Honest capabilities:** a browser shell must never pretend to be Bash. Until a Linux runtime has booted, the UI must identify itself as a launcher, not a working OS.
 
-- Fullscreen pure-black terminal; no desktop panels, tabs or simulated shell UI.
-- xterm.js with ANSI colors, cursor, scrollback and terminal resizing.
-- GitHub sign-in; the administrator token stays on the backend.
-- WebSocket PTY connection to a per-session Docker container.
-- JSON messages for terminal input, output, resize, readiness and exit.
-- Backend URL configured in `public/js/config.js`; no permanent token is embedded in frontend source.
+## Editions
 
-## Architecture
+| Edition | Execution | Internet | Status |
+|---|---|---|---|
+| Web | Browser-side Linux runtime / emulator | Needed to load assets initially; offline caching planned | Architecture stage |
+| Local | Native Ubuntu-based Linux userspace | Not required after installation, except package downloads | Bootstrap foundation |
+| Remote (optional) | User-managed host, if explicitly configured | Required | Legacy integration only |
+
+## Repository layout
 
 ```text
-Browser / GitHub Pages
-  index.html + xterm.js + GitHub OAuth
-        |
-        | one-time login code -> short-lived ticket
-        | WSS /terminal?ticket=...
-        v
-OpenWeb Linux Node.js backend
-  WebSocket + node-pty + Docker CLI
-        |
-        | create / exec / remove one container per session
-        v
-Dedicated Docker Engine
-        |
-        v
-Ubuntu container (no network, no host mounts)
+core/       Ubuntu release definition and shared system metadata
+shared/     Cross-edition release and package configuration
+web/        Browser UI and browser-side runtime
+local/      Native Linux bootstrap, launcher and installer
+assets/     Desktop artwork, icons and boot assets
+scripts/    Build, validation and release tooling
+backend/    Legacy optional remote terminal backend (not required by the new core)
+public/     Existing GitHub Pages frontend during migration
+docs/       Architecture and development documentation
 ```
 
-GitHub Pages serves only static files. It cannot run the Linux backend. The backend requires a dedicated Docker Engine endpoint. The current Render service is itself a container and does not expose its host Docker daemon, so its API may be live while terminal creation remains unavailable. See [backend setup](backend/README.md) for host requirements.
+## Local Ubuntu root filesystem
 
-## Web runtime picker
-
-The first page lets the user choose **PRoot · This Android device** or **Remote host · Docker / NELRoot**. Local mode connects to `ws://127.0.0.1:8787` on the same device; it does not send terminal commands to GitHub Pages. Remote mode uses the configured WSS backend. The backend administrator selects `OPENWEB_RUNTIME`; the browser cannot switch a server's runtime.
-
-PRoot mode is local-only and has no container isolation. It must remain bound to loopback and is intended only for trusted personal development. Docker and NELRoot require a compatible Linux host and successful backend preflight.
-
-## Frontend setup
-
-Set the backend endpoint in `public/js/config.js`:
-
-```js
-window.OPENWEB_TTY_CONFIG = Object.freeze({
-  backendUrl: "wss://tty-api.example.com/terminal"
-});
-```
-
-Do not put administrator credentials in frontend files. Users authenticate with the **Sign in with GitHub** control; the backend exchanges that identity for a one-time login code and a short-lived WebSocket ticket.
-
-An HTTPS frontend requires WSS; browsers block insecure WebSocket connections from HTTPS pages.
-
-## User authentication
-
-Create a GitHub OAuth App and configure its callback URL as `https://YOUR-RENDER-SERVICE.onrender.com/auth/github/callback`. Set the OAuth client ID and secret, the backend/frontend public URLs, and the comma-separated `OPENWEB_GITHUB_ALLOWED_USERS` allowlist in Render. The admin token is not a user credential and must never be placed in frontend files.
-
-Read [backend/README.md](backend/README.md) and [NELRoot integration notes](docs/NELROOT-BACKEND.md).
-
-For the experimental NELRoot path, see the [native Linux deployment guide](deploy/native/README.md).
-
-Quick setup on the Linux host:
+On a Debian/Ubuntu x86_64 build machine, install `debootstrap`, then run:
 
 ```sh
-cd backend
-cp .env.example .env
-# Configure a unique random OPENWEB_ACCESS_TOKEN (at least 32 characters).
-npm install
-npm test
-npm run check
-npm start
+sudo apt-get update
+sudo apt-get install -y debootstrap ca-certificates
+./local/build-rootfs.sh
 ```
 
-The service binds to `127.0.0.1:8787` by default. Put it behind a TLS reverse proxy; do not expose the Node.js port directly to the public internet. Configure a dedicated Docker Engine and ensure `ubuntu:24.04` exists on that Engine.
+The script creates a compressed Ubuntu 24.04 (Noble) root-filesystem archive under `dist/`. It does not overwrite the host OS, repartition disks, or install a bootloader. This is a build artifact for the next local-runtime milestone, not yet a bootable ISO.
 
-## Current Docker runtime boundaries
+Optional build settings:
 
-This is an integration milestone, not a production multi-tenant cloud workspace:
+```sh
+OPENWEB_SUITE=noble OPENWEB_ARCH=amd64 OPENWEB_MIRROR=https://archive.ubuntu.com/ubuntu ./local/build-rootfs.sh
+```
 
-- Each terminal receives a separate ephemeral container with network disabled, no host mounts, read-only root and temporary storage.
-- Memory, CPU, process count, file descriptors and file size are bounded.
-- Session files are deleted when the session ends; persistent workspaces and user-managed images are not implemented.
-- The backend requires access to a dedicated Docker Engine. The Render web service does not provide the host Docker socket by default.
-- Docker Engine access is highly privileged; this is not yet reviewed for public multi-tenant workloads.
+## Development principles
 
-Do not use this backend for untrusted public workloads until the missing runtime controls and a security review are complete.
+1. Build and test the Ubuntu userspace independently of the web UI.
+2. Implement Local Edition against the host's native Linux facilities.
+3. Implement Web Edition with a browser-side runtime and static assets; do not route terminal I/O to a hosted server.
+4. Keep host integration explicit and permission-based.
+5. Never expose a Docker socket, host root filesystem, administrator token or unrestricted host shell to a public browser session.
 
-## API
+## Legacy backend
 
-- `GET /health` — backend liveness.
-- `GET /auth/github` and `GET /auth/github/callback` — GitHub OAuth sign-in.
-- `POST /api/session` — one-time login-code exchange for a short-lived WebSocket ticket.
-- `GET /api/status` — administrator-token protected Docker Engine and configured image preflight.
-- `GET /terminal?ticket=...` — one-time ticket WebSocket PTY.
+The existing `backend/` directory, GitHub OAuth flow, Docker/NELRoot runtime selection and old terminal page are retained temporarily for reference during migration. They are not part of the new boot path. Do not deploy them as a prerequisite for OpenWeb Linux.
 
-The WebSocket client sends JSON `input` and `resize` messages. The server emits `ready`, `output`, `error` and `exit` messages. The permanent administrator token is never sent to the browser.
+## License
 
-## Legacy browser simulator
-
-The previous JavaScript simulation files are retained in the repository as historical/reference code. The active `index.html` no longer loads that simulator; it loads only the TTY frontend.
-
-## GitHub Pages
-
-The workflow in `.github/workflows/pages.yml` publishes the static frontend from `main` on every push. The TTY frontend is now integrated into `main`; check the GitHub Actions Pages deployment run for publication status. The Docker Engine must be reachable by the backend; deploying the backend container alone does not provide a Docker daemon.
-
+See [LICENSE](LICENSE) if present. Ubuntu is a trademark of Canonical; OpenWeb Linux is an independent community project and is not an official Ubuntu product.
