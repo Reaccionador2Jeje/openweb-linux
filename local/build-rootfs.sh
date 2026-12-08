@@ -29,7 +29,7 @@ trap cleanup EXIT
 
 mkdir -p "$TARGET"
 printf 'Building Ubuntu %s (%s) userspace…\n' "$SUITE" "$ARCH"
-debootstrap --arch="$ARCH" --variant=minbase "$SUITE" "$TARGET" "$MIRROR"
+debootstrap --arch="$ARCH" --variant=minbase --include=systemd,systemd-sysv,xfce4,xfce4-terminal,lightdm,dbus-x11,network-manager,sudo,ca-certificates,curl,wget,nano,less,bash-completion,locales "$SUITE" "$TARGET" "$MIRROR"
 
 printf '%s\n' 'openweb-linux' > "$TARGET/etc/hostname"
 cat > "$TARGET/etc/hosts" <<'HOSTS'
