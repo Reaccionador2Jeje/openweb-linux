@@ -10,6 +10,20 @@ Web Edition is intended to boot a real Linux guest inside the browser, with no a
 - Persistent guest storage must use browser-managed storage (for example IndexedDB) with explicit quota and export/import controls.
 - Browser sandboxing limits host filesystem, USB, GPU, networking and background execution. These limitations must be visible in the product.
 
+## Runtime evaluation (2026-12)
+
+The first candidates were checked against the actual Ubuntu 24.04 amd64 target:
+
+| Runtime | Verified capability | Decision |
+| --- | --- | --- |
+| v86 | Browser x86 emulator, but its documented CPU does not implement 64-bit extensions and its supported Ubuntu guests are older i386 releases. | Not compatible with the Local Edition's Ubuntu 24.04 amd64 rootfs. |
+| CheerpX | Runs 32-bit x86 Linux binaries client-side using a Linux syscall compatibility layer. Its documentation describes full-system emulation as work in progress. | Worth a later proof of concept, but not yet evidence of a bootable Ubuntu 24.04 desktop guest. |
+
+References:
+
+- v86 compatibility and CPU limits: https://github.com/copy/v86
+- CheerpX architecture and current scope: https://cheerpx.io/docs/overview
+
 ## Runtime selection gate
 
 Do not commit to a runtime until a proof of concept boots the target Ubuntu userspace, runs Bash and APT, persists a file after reload, and works without a separately hosted terminal API.
@@ -18,4 +32,4 @@ The runtime evaluation must verify CPU architecture support, kernel compatibilit
 
 ## Current status
 
-No browser Linux runtime is wired into the active page yet. This directory documents the target architecture; it is not a claim that Web Edition already boots.
+No compatible full-system browser runtime has been verified for the Ubuntu 24.04 amd64 target. Web Edition therefore remains blocked at runtime selection; the old remote-terminal backend is not a substitute and will not be presented as a browser-booted Linux OS.
