@@ -6,12 +6,16 @@
     "version": "24.04",
     "codename": "noble"
   },
-  "architectures": ["amd64"],
+  "architectures": [
+    "amd64"
+  ],
   "editions": {
     "web": {
       "execution": "browser-runtime",
       "requiresPermanentBackend": false,
-      "status": "architecture"
+      "status": "runtime-evaluation",
+      "runtimeVerified": false,
+      "blocker": "No verified full-system browser runtime for Ubuntu 24.04 amd64"
     },
     "local": {
       "execution": "native-linux",
