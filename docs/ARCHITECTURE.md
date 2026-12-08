@@ -21,3 +21,8 @@ A browser cannot directly execute the host Linux kernel. Web Edition therefore n
 ## Legacy migration
 
 The current `public/` TTY frontend and `backend/` server are retained while the new runtime is built. They are not dependencies of the new product. The migration will replace the old landing/terminal entry point only after the browser runtime proof of concept works.
+
+
+## GitHub cloud save
+
+GitHub authentication is an optional cloud-save connection, separate from the Linux account and desktop login. Local workspace persistence is primary; GitHub stores user-selected workspace files, project folders and versioned checkpoints. See [GitHub Account and Session Sync](GITHUB_SYNC.md). A checkpoint restores saved files and serializable UI state, not live RAM or running processes.
