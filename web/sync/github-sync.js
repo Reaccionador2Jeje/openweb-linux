@@ -64,11 +64,18 @@ export async function syncWorkspaceSnapshot({ owner, repo, branch, workspaceId, 
       method: "POST",
       body: JSON.stringify({ content: entry.content, encoding: entry.encoding })
     });
-    tree.push({ path: `${prefix}/${entry.path}`, mode: "100644", type: "blob", sha: blob.sha });
+    tree.push({ path: entry.path, mode: "100644", type: "blob", sha: blob.sha });
   }
+  const workspaceTree = await request(token, `/repos/${owner}/${repo}/git/trees`, {
+    method: "POST",
+    body: JSON.stringify({ tree })
+  });
   const newTree = await request(token, `/repos/${owner}/${repo}/git/trees`, {
     method: "POST",
-    body: JSON.stringify({ base_tree: baseCommit.tree.sha, tree })
+    body: JSON.stringify({
+      base_tree: baseCommit.tree.sha,
+      tree: [{ path: prefix, mode: "040000", type: "tree", sha: workspaceTree.sha }]
+    })
   });
   const commit = await request(token, `/repos/${owner}/${repo}/git/commits`, {
     method: "POST",
