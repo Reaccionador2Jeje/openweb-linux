@@ -14,8 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Validate local build script
-        run: bash -n local/build-rootfs.sh
+      - name: Validate shell scripts
+        run: |
+          bash -n local/build-rootfs.sh
+          bash -n local/first-boot-setup.sh
       - name: Validate release metadata
         run: python3 -m json.tool shared/release.json >/dev/null
       - name: Check core files
@@ -23,5 +25,6 @@ jobs:
           test -s README.md
           test -s core/README.md
           test -s local/README.md
+          test -s local/first-boot-setup.sh
           test -s web/README.md
           test -s docs/ARCHITECTURE.md
