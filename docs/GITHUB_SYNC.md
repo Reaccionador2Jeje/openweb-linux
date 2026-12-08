@@ -62,4 +62,4 @@ The Local Edition can use GitHub's device flow from its native companion process
 
 ## Current implementation status
 
-This document defines the product contract. GitHub sign-in UI, repository provisioning, conflict-aware sync engine and restore flow are not implemented yet.
+The first implementation now exists in `web/sync/`: IndexedDB local storage, snapshot export, integrity-checked restore, a GitHub Git-Database commit adapter, and remote snapshot download. The adapter receives an access token from its caller and does not implement OAuth or store credentials. The sign-in UI, secure browser OAuth broker, repository provisioning, user-facing conflict preview, automatic-sync controls and end-to-end browser integration remain unimplemented. Do not advertise cloud sync as ready until those pieces are connected and tested.
