@@ -18,7 +18,7 @@ jobs:
         run: |
           bash -n local/build-rootfs.sh
           bash -n local/first-boot-setup.sh
-      - name: Test workspace storage path validation
+      - name: Check JavaScript syntax\n        run: node --check web/sync/app.js && node --check web/sync/workspace-store.js && node --check web/sync/github-sync.js\n      - name: Test workspace storage path validation
         run: node --test web/sync/workspace-store.test.mjs
       - name: Validate release metadata
         run: python3 -m json.tool shared/release.json >/dev/null
