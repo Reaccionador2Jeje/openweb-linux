@@ -1,0 +1,1 @@
+The `first-boot-setup.sh` script must be copied into the guest and run from its root console. It sets the password for the `openweb` account and enables the graphical login and network services. See `local/README.md` for the complete Local Edition workflow.
