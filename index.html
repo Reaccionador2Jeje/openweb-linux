@@ -2,20 +2,27 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">\n  <meta name="referrer" content="no-referrer">
-  <meta name="description" content="OpenWeb Linux TTY: interfaz web para runtimes Linux locales y remotos.">
-  <title>OpenWeb Linux — TTY</title>
-  <link rel="stylesheet" href="./public/css/tty.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
-  <script defer src="./public/js/config.js"></script>
-  <script defer src="./public/js/tty.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10131a">
+  <meta name="description" content="OpenWeb Linux: Ubuntu en el navegador y en local, con espacios de trabajo persistentes.">
+  <title>OpenWeb Linux</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#10131a;color:#eef1f8}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 0%,#24304c 0,transparent 45%),#10131a}.top{height:72px;border-bottom:1px solid #2b3548;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1080px)/2))}.brand{display:flex;align-items:center;gap:12px;font-weight:800}.mark{width:38px;height:38px;border-radius:12px;background:#9aaaff;color:#10131a;display:grid;place-items:center}.version{font-size:11px;color:#99a6bb}main{max-width:1080px;margin:auto;padding:90px 24px 40px}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#9aaaff}h1{font-size:clamp(48px,8vw,82px);letter-spacing:-4px;line-height:.98;margin:18px 0}h1 span{color:#9aaaff}.lead{font-size:17px;line-height:1.7;color:#aeb8c9;max-width:650px}.actions{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 52px}.button{display:inline-block;text-decoration:none;padding:13px 18px;border-radius:10px;font-size:13px;font-weight:800}.primary{background:#9aaaff;color:#111625}.secondary{background:#242e40;border:1px solid #3a465e;color:#edf1fa}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:#171e2b;border:1px solid #2d374a;border-radius:15px;padding:20px}.card h2{font-size:17px;margin:0 0 10px}.card p{font-size:13px;line-height:1.6;color:#a3aec0;margin:0}.state{display:inline-block;margin-bottom:13px;padding:5px 8px;border-radius:30px;font-size:10px;font-weight:800;background:#3a2e19;color:#f2d18e}.ready{background:#183629;color:#a1e5bd}footer{margin-top:55px;border-top:1px solid #293346;padding-top:18px;color:#7f8ba0;font-size:11px}@media(max-width:700px){main{padding:60px 18px 30px}h1{letter-spacing:-2.5px}.grid{grid-template-columns:1fr}.top{padding:0 18px}}
+  </style>
 </head>
 <body>
-  <main id="tty" aria-label="OpenWeb Linux TTY"><section id="runtime-picker" aria-label="Choose runtime"><header><strong>OpenWeb Linux</strong><span>Choose where your terminal runs</span></header><button id="choose-local" type="button"><strong>PRoot · This Android device</strong><small>Connect to Ubuntu running locally in Termux</small><span id="local-runtime-status" class="runtime-status" data-state="checking">Local PRoot: checking…</span></button><button id="choose-hosted" type="button"><strong>Remote host · Docker / NELRoot</strong><small>Connect to a separately configured Linux backend</small><span id="hosted-runtime-status" class="runtime-status" data-state="checking">Remote host: not checked</span></button><button id="refresh-runtimes" class="refresh-runtimes" type="button">Refresh runtime status</button><p>PRoot runs locally and does not isolate commands from your device. Remote runtime availability depends on the backend host.</p></section><a id="github-login" href="#" rel="nofollow">Sign in with GitHub</a><section id="local-login" hidden aria-label="Local device sign in"><label for="local-token">Local access token</label><input id="local-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your device token"><button id="local-connect" type="button">Connect to this device</button><p>Token stays in this browser tab and is sent only to 127.0.0.1.</p></section><div id="terminal" hidden></div></main>
-  <noscript>OpenWeb Linux TTY necesita JavaScript habilitado.</noscript>
+  <header class="top"><div class="brand"><span class="mark">OW</span><span>OpenWeb Linux</span></div><span class="version">Ubuntu-based · Development build</span></header>
+  <main>
+    <p class="eyebrow">YOUR LINUX WORKSPACE</p>
+    <h1>Linux, sin límites.<br><span>Tu trabajo, contigo.</span></h1>
+    <p class="lead">OpenWeb Linux está construyendo dos ediciones: un entorno Linux real dentro del navegador y una instalación local basada en Ubuntu. Tus archivos y proyectos se guardan primero en tu dispositivo; GitHub será una opción para sincronizarlos entre dispositivos.</p>
+    <div class="actions"><a class="button primary" href="./web/sync/">Abrir Workspace Manager</a><a class="button secondary" href="./docs/ARCHITECTURE.md">Ver arquitectura</a></div>
+    <section class="grid">
+      <article class="card"><span class="state ready">Disponible</span><h2>Workspace Manager</h2><p>Crear y guardar archivos localmente, organizar proyectos y exportar o restaurar copias verificadas. No requiere iniciar sesión.</p></article>
+      <article class="card"><span class="state">En desarrollo</span><h2>Web Edition</h2><p>El objetivo es arrancar Ubuntu dentro del navegador. Todavía falta validar un runtime completo compatible con Ubuntu 24.04 amd64.</p></article>
+      <article class="card"><span class="state">Bootstrap</span><h2>Local Edition</h2><p>La base de Ubuntu 24.04 y el escritorio XFCE están en construcción. El root filesystem generado todavía no es una ISO arrancable.</p></article>
+    </section>
+    <footer>OpenWeb Linux es un proyecto independiente y no está afiliado oficialmente a Canonical. El antiguo terminal remoto se conserva como componente heredado y no representa el nuevo sistema operativo.</footer>
+  </main>
 </body>
 </html>
