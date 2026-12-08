@@ -10,7 +10,7 @@ OUTPUT_DIR="${OPENWEB_OUTPUT_DIR:-$ROOT_DIR/dist}"
 TARGET="$WORK_DIR/rootfs"
 ARCHIVE="$OUTPUT_DIR/openweb-ubuntu-${SUITE}-${ARCH}.tar.zst"
 
-fail() { printf 'OpenWeb Linux: %s\\n' "$*" >&2; exit 1; }
+fail() { printf 'OpenWeb Linux: %s\n' "$*" >&2; exit 1; }
 command -v debootstrap >/dev/null 2>&1 || fail "debootstrap is required. Install it with: sudo apt-get install debootstrap"
 command -v zstd >/dev/null 2>&1 || fail "zstd is required. Install it with: sudo apt-get install zstd"
 command -v systemctl >/dev/null 2>&1 || fail "systemd tools are required (systemctl)."
@@ -29,10 +29,10 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p "$TARGET"
-printf 'Building Ubuntu %s (%s) userspace…\\n' "$SUITE" "$ARCH"
+printf 'Building Ubuntu %s (%s) userspace…\n' "$SUITE" "$ARCH"
 debootstrap --arch="$ARCH" --variant=minbase --include=systemd,systemd-sysv,xfce4,xfce4-terminal,xorg,lightdm,dbus,dbus-x11,policykit-1,network-manager,sudo,ca-certificates,curl,wget,nano,less,bash-completion,locales,passwd,login,whiptail "$SUITE" "$TARGET" "$MIRROR"
 
-printf '%s\\n' 'openweb-linux' > "$TARGET/etc/hostname"
+printf '%s\n' 'openweb-linux' > "$TARGET/etc/hostname"
 cat > "$TARGET/etc/hosts" <<'HOSTS'
 127.0.0.1 localhost
 127.0.1.1 openweb-linux
@@ -69,8 +69,8 @@ systemctl --root="$TARGET" set-default graphical.target
 systemctl --root="$TARGET" enable NetworkManager.service
 systemctl --root="$TARGET" enable lightdm.service
 
-printf 'Creating %s…\\n' "$ARCHIVE"
+printf 'Creating %s…\n' "$ARCHIVE"
 tar --numeric-owner --xattrs --acls -C "$TARGET" -I 'zstd -T0 -19' -cf "$ARCHIVE" .
 sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
-printf '\\nBuild complete:\\n  %s\\n  %s.sha256\\n' "$ARCHIVE" "$ARCHIVE"
-printf 'This is an Ubuntu root filesystem archive, not a bootable ISO.\\n'
+printf '\nBuild complete:\n  %s\n  %s.sha256\n' "$ARCHIVE" "$ARCHIVE"
+printf 'This is an Ubuntu root filesystem archive, not a bootable ISO.\n'
