@@ -1,0 +1,26 @@
+{
+  "product": "OpenWeb Linux",
+  "version": "0.1.0",
+  "base": {
+    "distribution": "ubuntu",
+    "version": "24.04",
+    "codename": "noble"
+  },
+  "architectures": ["amd64"],
+  "editions": {
+    "web": {
+      "execution": "browser-runtime",
+      "requiresPermanentBackend": false,
+      "status": "architecture"
+    },
+    "local": {
+      "execution": "native-linux",
+      "requiresInternetAfterInstall": false,
+      "status": "rootfs-bootstrap"
+    }
+  },
+  "desktop": {
+    "name": "XFCE",
+    "status": "planned"
+  }
+}
