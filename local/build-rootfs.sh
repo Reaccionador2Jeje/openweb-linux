@@ -10,9 +10,10 @@ OUTPUT_DIR="${OPENWEB_OUTPUT_DIR:-$ROOT_DIR/dist}"
 TARGET="$WORK_DIR/rootfs"
 ARCHIVE="$OUTPUT_DIR/openweb-ubuntu-${SUITE}-${ARCH}.tar.zst"
 
-fail() { printf 'OpenWeb Linux: %s\n' "$*" >&2; exit 1; }
+fail() { printf 'OpenWeb Linux: %s\\n' "$*" >&2; exit 1; }
 command -v debootstrap >/dev/null 2>&1 || fail "debootstrap is required. Install it with: sudo apt-get install debootstrap"
 command -v zstd >/dev/null 2>&1 || fail "zstd is required. Install it with: sudo apt-get install zstd"
+command -v systemctl >/dev/null 2>&1 || fail "systemd tools are required (systemctl)."
 [[ "$ARCH" == "amd64" ]] || fail "The first supported build architecture is amd64."
 [[ "$SUITE" == "noble" ]] || fail "The first supported Ubuntu suite is noble (24.04 LTS)."
 [[ "$EUID" -eq 0 ]] || fail "Run this build with sudo: sudo ./local/build-rootfs.sh"
@@ -28,10 +29,10 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p "$TARGET"
-printf 'Building Ubuntu %s (%s) userspace…\n' "$SUITE" "$ARCH"
-debootstrap --arch="$ARCH" --variant=minbase --include=systemd,systemd-sysv,xfce4,xfce4-terminal,lightdm,dbus-x11,network-manager,sudo,ca-certificates,curl,wget,nano,less,bash-completion,locales "$SUITE" "$TARGET" "$MIRROR"
+printf 'Building Ubuntu %s (%s) userspace…\\n' "$SUITE" "$ARCH"
+debootstrap --arch="$ARCH" --variant=minbase --include=systemd,systemd-sysv,xfce4,xfce4-terminal,xorg,lightdm,dbus,dbus-x11,policykit-1,network-manager,sudo,ca-certificates,curl,wget,nano,less,bash-completion,locales,passwd,login,whiptail "$SUITE" "$TARGET" "$MIRROR"
 
-printf '%s\n' 'openweb-linux' > "$TARGET/etc/hostname"
+printf '%s\\n' 'openweb-linux' > "$TARGET/etc/hostname"
 cat > "$TARGET/etc/hosts" <<'HOSTS'
 127.0.0.1 localhost
 127.0.1.1 openweb-linux
@@ -57,8 +58,19 @@ OPENWEB_CODENAME=noble
 OPENWEB_ARCH=amd64
 RELEASE
 
-printf 'Creating %s…\n' "$ARCHIVE"
+# Create a normal, non-root desktop account. Its password stays locked until
+# the owner completes the documented first-boot setup inside the guest.
+chroot "$TARGET" groupadd -f sudo
+chroot "$TARGET" useradd --create-home --shell /bin/bash --groups sudo,audio,video,plugdev openweb
+chroot "$TARGET" passwd --lock openweb >/dev/null
+
+# Configure the installed guest without starting services on the build host.
+systemctl --root="$TARGET" set-default graphical.target
+systemctl --root="$TARGET" enable NetworkManager.service
+systemctl --root="$TARGET" enable lightdm.service
+
+printf 'Creating %s…\\n' "$ARCHIVE"
 tar --numeric-owner --xattrs --acls -C "$TARGET" -I 'zstd -T0 -19' -cf "$ARCHIVE" .
 sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
-printf '\nBuild complete:\n  %s\n  %s.sha256\n' "$ARCHIVE" "$ARCHIVE"
-printf 'This is an Ubuntu root filesystem archive, not a bootable ISO.\n'
+printf '\\nBuild complete:\\n  %s\\n  %s.sha256\\n' "$ARCHIVE" "$ARCHIVE"
+printf 'This is an Ubuntu root filesystem archive, not a bootable ISO.\\n'
