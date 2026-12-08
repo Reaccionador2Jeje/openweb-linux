@@ -14,7 +14,7 @@
 - **No mandatory hosted backend:** remote servers may be optional services, never a prerequisite for basic local use or browser boot.
 - **Honest capabilities:** a browser shell must never pretend to be Bash. Until a Linux runtime has booted, the UI must identify itself as a launcher, not a working OS.
 
-## Editions
+## OpenWeb Linux launcher\n\nThe GitHub Pages homepage is the project launcher. Open [Workspace Manager](web/sync/) to create local workspaces, save files in IndexedDB, and export or restore verified JSON backups. GitHub cloud authentication is not yet connected; the local workspace manager does not ask for passwords or access tokens.\n\n## Editions
 
 | Edition | Execution | Internet | Status |
 |---|---|---|---|
