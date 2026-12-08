@@ -40,6 +40,14 @@ function openDatabase() {
   });
 }
 
+function transactionDone(tx) {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted"));
+  });
+}
+
 function requestResult(request) {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
@@ -59,18 +67,14 @@ export async function saveWorkspaceFile(workspaceId, inputPath, value) {
   if (blob.size > MAX_FILE_BYTES) throw new RangeError("File exceeds 5 MiB limit");
   const db = await openDatabase();
   try {
-    const tx = db.transaction(STORE, "readwrite");
-    const store = tx.objectStore(STORE);
-    const existing = await requestResult(store.index("workspaceId").getAll(workspaceId));
+    const existing = await requestResult(db.transaction(STORE, "readonly").objectStore(STORE).index("workspaceId").getAll(workspaceId));
     const previous = existing.find(file => file.path === path);
     const total = existing.reduce((sum, file) => sum + file.size, 0) - (previous?.size || 0) + blob.size;
-    if (total > MAX_TOTAL_BYTES) {
-      tx.abort();
-      throw new RangeError("Workspace exceeds 50 MiB limit");
-    }
+    if (total > MAX_TOTAL_BYTES) throw new RangeError("Workspace exceeds 50 MiB limit");
     const bytes = await blob.arrayBuffer();
-    store.put({ workspaceId, path, blob, size: blob.size, sha256: await digestHex(bytes), updatedAt: new Date().toISOString() });
-    await requestResult(tx);
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).put({ workspaceId, path, blob, size: blob.size, sha256: await digestHex(bytes), updatedAt: new Date().toISOString() });
+    await transactionDone(tx);
     return { workspaceId, path, size: blob.size };
   } finally {
     db.close();
@@ -132,11 +136,11 @@ export async function restoreWorkspaceSnapshot(snapshot, { overwrite = false } =
 export async function deleteWorkspace(workspaceId) {
   const db = await openDatabase();
   try {
+    const keys = await requestResult(db.transaction(STORE, "readonly").objectStore(STORE).index("workspaceId").getAllKeys(workspaceId));
     const tx = db.transaction(STORE, "readwrite");
     const store = tx.objectStore(STORE);
-    const files = await requestResult(store.index("workspaceId").getAllKeys(workspaceId));
-    for (const key of files) store.delete(key);
-    await requestResult(tx);
+    for (const key of keys) store.delete(key);
+    await transactionDone(tx);
   } finally {
     db.close();
   }
