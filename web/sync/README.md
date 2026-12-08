@@ -31,8 +31,14 @@ const result = await restoreWorkspaceSnapshot(backup);
 
 The selected repository must be writable and the token must have the narrow repository Contents permission. The browser UI must obtain explicit user consent before calling sync. Use a private data repository, never the OpenWeb Linux source repository.
 
-The adapter creates blobs, a tree and a commit, then advances the branch without force-pushing. If another device updates the branch concurrently, the ref update fails rather than overwriting the newer commit. A later version should add remote manifest download and conflict-aware merge before enabling automatic sync.
+The adapter verifies that the destination is private and writable, validates file sizes and SHA-256 hashes, creates blobs and a workspace tree, then advances the branch without force-pushing. It also downloads a remote manifest and its files for restore. If another device updates the branch concurrently, the ref update fails rather than force-overwriting the newer commit. A user-facing three-way merge and automatic-sync scheduler are still pending.
 
 ## Important limits
 
 This is workspace backup, not a VM snapshot. It does not preserve guest RAM, running processes or unsaved application state. The runtime must save files into the workspace before snapshot creation. Never pass credentials, SSH keys, browser profiles or the full home directory into this API.
+
+## Browser interface
+
+Open `index.html` on GitHub Pages to use the local workspace manager. It supports creating and saving text files, listing saved files, exporting a JSON snapshot, importing a snapshot, checking conflicts, and confirming an overwrite. Browser storage is local to that browser profile and may be cleared by browser settings; keep exported backups.
+
+The GitHub panel is intentionally informational until the GitHub App and secure authorization broker are configured. Never paste a personal access token into the page.
