@@ -20,7 +20,7 @@ Output:
 The image includes a regular `openweb` desktop account in the `sudo` group. Its password is locked in the archive so no shared/default password is shipped. After booting the root filesystem in a suitable guest or image environment, open a root console and run the setup script:
 
 ```sh
-sudo ./first-boot-setup.sh
+./first-boot-setup.sh
 ```
 
 That script asks you to choose the `openweb` password and enables NetworkManager and LightDM in the guest. Copy the script into the guest before running it.
