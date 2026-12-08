@@ -72,8 +72,9 @@ export async function saveWorkspaceFile(workspaceId, inputPath, value) {
     const total = existing.reduce((sum, file) => sum + file.size, 0) - (previous?.size || 0) + blob.size;
     if (total > MAX_TOTAL_BYTES) throw new RangeError("Workspace exceeds 50 MiB limit");
     const bytes = await blob.arrayBuffer();
+    const sha256 = await digestHex(bytes);
     const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put({ workspaceId, path, blob, size: blob.size, sha256: await digestHex(bytes), updatedAt: new Date().toISOString() });
+    tx.objectStore(STORE).put({ workspaceId, path, blob, size: blob.size, sha256, updatedAt: new Date().toISOString() });
     await transactionDone(tx);
     return { workspaceId, path, size: blob.size };
   } finally {
