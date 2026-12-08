@@ -60,7 +60,9 @@ RELEASE
 
 # Create a normal, non-root desktop account. Its password stays locked until
 # the owner completes the documented first-boot setup inside the guest.
-chroot "$TARGET" groupadd -f sudo
+for group in sudo audio video plugdev; do
+  chroot "$TARGET" groupadd --force "$group"
+done
 chroot "$TARGET" useradd --create-home --shell /bin/bash --groups sudo,audio,video,plugdev openweb
 chroot "$TARGET" passwd --lock openweb >/dev/null
 
