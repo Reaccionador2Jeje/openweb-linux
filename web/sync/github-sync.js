@@ -36,6 +36,7 @@ function bytesToBase64(buffer) {
 
 export async function verifyDataRepository({ owner, repo, token }) {
   const data = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+  if (!data.private) throw new Error("For privacy, OpenWeb Linux backups require a private repository");
   if (data.permissions && !data.permissions.push) throw new Error("The selected repository is not writable");
   return { fullName: data.full_name, private: data.private, defaultBranch: data.default_branch };
 }
@@ -45,9 +46,25 @@ export async function syncWorkspaceSnapshot({ owner, repo, branch, workspaceId, 
   if (!snapshot || snapshot.format !== "openweb-workspace" || snapshot.schemaVersion !== 1 ||
       snapshot.workspaceId !== workspaceId || !Array.isArray(snapshot.files)) throw new TypeError("Invalid workspace snapshot");
   if (snapshot.files.length > MAX_FILES_PER_SYNC) throw new RangeError("Too many files in one sync");
+  await verifyDataRepository({ owner, repo, token });
+  const seenPaths = new Set();
+  let totalBytes = 0;
+  for (const file of snapshot.files) {
+    const safePath = normalizeWorkspacePath(file.path);
+    if (seenPaths.has(safePath)) throw new TypeError("Duplicate path in workspace snapshot");
+    seenPaths.add(safePath);
+    if (typeof file.contentBase64 !== "string" || !/^[a-f0-9]{64}$/i.test(file.sha256)) throw new TypeError("Invalid file metadata");
+    const binary = atob(file.contentBase64);
+    if (binary.length !== file.size || binary.length > 5 * 1024 * 1024) throw new RangeError("Invalid workspace file size");
+    totalBytes += binary.length;
+    if (totalBytes > 50 * 1024 * 1024) throw new RangeError("Workspace exceeds 50 MiB");
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(value => value.toString(16).padStart(2, "0")).join("");
+    if (hash !== file.sha256.toLowerCase()) throw new Error("Workspace file integrity check failed: " + safePath);
+  }
   const prefix = `workspaces/${workspaceId}`;
-  const ref = await request(token, `/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
-  const baseCommit = await request(token, `/repos/${owner}/${repo}/git/commits/${ref.object.sha}`);
+  const ref = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/ref/heads/${encodeURIComponent(branch)}`);
+  const baseCommit = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/commits/${ref.object.sha}`);
   const tree = [];
   const manifest = {
     format: snapshot.format, schemaVersion: snapshot.schemaVersion, workspaceId,
@@ -60,13 +77,13 @@ export async function syncWorkspaceSnapshot({ owner, repo, branch, workspaceId, 
   ];
   for (const entry of entries) {
     normalizeWorkspacePath(entry.path);
-    const blob = await request(token, `/repos/${owner}/${repo}/git/blobs`, {
+    const blob = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/blobs`, {
       method: "POST",
       body: JSON.stringify({ content: entry.content, encoding: entry.encoding })
     });
     tree.push({ path: entry.path, mode: "100644", type: "blob", sha: blob.sha });
   }
-  const workspaceTree = await request(token, `/repos/${owner}/${repo}/git/trees`, {
+  const workspaceTree = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees`, {
     method: "POST",
     body: JSON.stringify({ tree })
   });
@@ -77,11 +94,11 @@ export async function syncWorkspaceSnapshot({ owner, repo, branch, workspaceId, 
       tree: [{ path: prefix, mode: "040000", type: "tree", sha: workspaceTree.sha }]
     })
   });
-  const commit = await request(token, `/repos/${owner}/${repo}/git/commits`, {
+  const commit = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/commits`, {
     method: "POST",
     body: JSON.stringify({ message: `OpenWeb Linux: save workspace ${workspaceId}`, tree: newTree.sha, parents: [ref.object.sha] })
   });
-  await request(token, `/repos/${owner}/${repo}/git/refs/heads/${encodeURIComponent(branch)}`, {
+  await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs/heads/${encodeURIComponent(branch)}`, {
     method: "PATCH",
     body: JSON.stringify({ sha: commit.sha, force: false })
   });
@@ -90,14 +107,15 @@ export async function syncWorkspaceSnapshot({ owner, repo, branch, workspaceId, 
 
 export async function downloadWorkspaceSnapshot({ owner, repo, branch, workspaceId, token }) {
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(workspaceId)) throw new TypeError("Invalid workspace ID");
-  const ref = await request(token, `/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(branch)}`);
-  const commit = await request(token, `/repos/${owner}/${repo}/git/commits/${ref.object.sha}`);
-  const tree = await request(token, `/repos/${owner}/${repo}/git/trees/${commit.tree.sha}?recursive=1`);
+  await verifyDataRepository({ owner, repo, token });
+  const ref = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/ref/heads/${encodeURIComponent(branch)}`);
+  const commit = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/commits/${ref.object.sha}`);
+  const tree = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees/${commit.tree.sha}?recursive=1`);
   if (tree.truncated) throw new Error("Repository tree is too large to safely restore");
   const prefix = `workspaces/${workspaceId}/`;
   const manifestEntry = tree.tree.find(item => item.path === prefix + "manifest.json" && item.type === "blob");
   if (!manifestEntry) throw new Error("No saved workspace found in this repository");
-  const manifestBlob = await request(token, `/repos/${owner}/${repo}/git/blobs/${manifestEntry.sha}`);
+  const manifestBlob = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/blobs/${manifestEntry.sha}`);
   const manifestText = atob(manifestBlob.content.replace(/\\s/g, ""));
   const manifest = JSON.parse(decodeURIComponent(escape(manifestText)));
   if (manifest.format !== "openweb-workspace" || manifest.schemaVersion !== 1 ||
@@ -109,7 +127,7 @@ export async function downloadWorkspaceSnapshot({ owner, repo, branch, workspace
     const relativePath = normalizeWorkspacePath(file.path);
     const entry = tree.tree.find(item => item.path === prefix + relativePath && item.type === "blob");
     if (!entry) throw new Error("Missing remote workspace file: " + relativePath);
-    const blob = await request(token, `/repos/${owner}/${repo}/git/blobs/${entry.sha}`);
+    const blob = await request(token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/blobs/${entry.sha}`);
     files.push({ ...file, path: relativePath, contentBase64: blob.content.replace(/\\s/g, "") });
   }
   return {
