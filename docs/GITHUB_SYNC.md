@@ -6,7 +6,7 @@ GitHub sign-in in OpenWeb Linux is an optional cloud-save connection, not the Li
 
 There is no separate Workspace Manager website. Users will manage their files and saved work through the operating system itself: its file manager, desktop/workspace interface and account/settings panel.
 
-Local persistence is primary. The Web Edition will store the guest's virtual disk through browser-managed storage. The Local Edition will store projects in the installed user's filesystem. GitHub only provides optional backup and cross-device restore.
+Local persistence is primary. The Web Edition will store the guest's virtual disk through browser-managed storage. There is no Local Edition. GitHub only provides optional backup and cross-device restore.
 
 ## What can be restored
 
@@ -44,7 +44,7 @@ Use a GitHub App with the narrowest permissions needed for the user's chosen dat
 
 The Web Edition must not contain a client secret or embed a long-lived personal access token. GitHub's device authorization endpoints do not provide browser CORS support, so the Web Edition needs a small serverless OAuth/token broker or another officially supported browser authorization flow. Keep GitHub API calls scoped to the selected data repository.
 
-The Local Edition can use GitHub's device flow from a native companion process. Store refresh/access tokens in the OS credential store where available, never in workspace files or Git commits. Revoke tokens when the user disconnects.
+The Web Edition must use a secure browser-compatible authorization flow and never store tokens in workspace files or Git commits. Revoke tokens when the user disconnects.
 
 ## Privacy and user control
 
@@ -58,4 +58,4 @@ The Local Edition can use GitHub's device flow from a native companion process. 
 
 ## Current implementation status
 
-The shared workspace prototype is in `core/workspaces/`. It currently contains an IndexedDB adapter and a GitHub Git-Database adapter, but neither is fully integrated into the operating system yet. The Local Edition native filesystem adapter, guest virtual-disk persistence, OS settings UI, secure GitHub authorization and end-to-end sync/restore remain to be implemented. Do not advertise cloud sync as ready until those pieces are connected and tested.
+The shared workspace prototype is in `core/workspaces/`. It currently contains an IndexedDB adapter and a GitHub Git-Database adapter, but neither is fully integrated into the operating system yet. Guest virtual-disk persistence, OS settings UI, secure GitHub authorization and end-to-end sync/restore remain to be implemented. Do not advertise cloud sync as ready until those pieces are connected and tested.
