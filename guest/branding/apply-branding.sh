@@ -81,6 +81,38 @@ cat > "$ROOT/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
 </channel>
 XML
 
+cat > "$ROOT/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" <<'PANEL'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-panel" version="1.0">
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="length" type="int" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="42"/>
+      <property name="icon-size" type="uint" value="24"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/>
+        <value type="int" value="2"/>
+        <value type="int" value="3"/>
+        <value type="int" value="4"/>
+        <value type="int" value="5"/>
+        <value type="int" value="6"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="whiskermenu"/>
+    <property name="plugin-2" type="string" value="separator"/>
+    <property name="plugin-3" type="string" value="tasklist"/>
+    <property name="plugin-4" type="string" value="separator"/>
+    <property name="plugin-5" type="string" value="systray"/>
+    <property name="plugin-6" type="string" value="clock"/>
+  </property>
+</channel>
+PANEL
+
 cat > "$ROOT/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml" <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfwm4" version="1.0">
@@ -148,6 +180,7 @@ for home in "$ROOT"/home/*; do
   install -d "$home/.config/xfce4/xfconf/xfce-perchannel-xml" "$home/.config/gtk-3.0"
   cp "$ROOT/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/"*.xml "$home/.config/xfce4/xfconf/xfce-perchannel-xml/"
   cp "$ROOT/etc/skel/.config/gtk-3.0/gtk.css" "$home/.config/gtk-3.0/gtk.css"
+  cp "$ROOT/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml" "$home/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml"
   chown -R "$user":"$(stat -c '%G' "$home")" "$home/.config"
 done
 
@@ -156,7 +189,7 @@ if [[ "${OPENWEB_INSTALL_PACKAGES:-0}" == "1" ]]; then
   if command -v apt-get >/dev/null 2>&1; then
     chroot "$ROOT" apt-get update
     chroot "$ROOT" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      arc-theme papirus-icon-theme fonts-inter plymouth plymouth-themes xfce4-whiskermenu-plugin
+      arc-theme papirus-icon-theme fonts-inter plymouth plymouth-themes xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin
     chroot "$ROOT" apt-get clean
   else
     echo "apt-get unavailable; skipping optional theme packages." >&2
