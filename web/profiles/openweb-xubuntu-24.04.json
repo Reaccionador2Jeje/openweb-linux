@@ -1,0 +1,15 @@
+{
+  "id": "openweb-xubuntu-24.04",
+  "name": "OpenWeb Linux 0.1 — XFCE",
+  "base": "Ubuntu 24.04.5 LTS",
+  "desktop": "XFCE",
+  "architecture": "x86_64",
+  "image": "https://cdimage.ubuntu.com/xubuntu/releases/24.04.5/release/xubuntu-24.04.5-minimal-amd64.iso",
+  "imageSize": "approximately 3.0 GB",
+  "emulator": "v86_64",
+  "defaultMemoryMiB": 1536,
+  "maximumMemoryMiB": 3072,
+  "networking": "disabled-until-browser-relay-is-integrated",
+  "persistence": "not-yet-integrated",
+  "status": "experimental-boot-prototype"
+}
