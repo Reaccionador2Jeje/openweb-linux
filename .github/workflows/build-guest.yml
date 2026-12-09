@@ -1,6 +1,12 @@
 name: Build OpenWeb Linux XFCE guest image
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "guest/branding/**"
+      - "guest/build-custom-iso.sh"
+      - ".github/workflows/build-guest.yml"
   workflow_dispatch:
     inputs:
       version:
