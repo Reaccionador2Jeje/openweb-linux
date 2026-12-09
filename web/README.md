@@ -7,12 +7,12 @@ Web Edition is intended to boot a real Linux guest inside the browser, with no a
 - GitHub Pages or another static host serves HTML, JavaScript, WebAssembly, kernel and disk assets.
 - CPU execution, guest memory and virtual devices run in the browser.
 - The guest has its own Linux kernel and Ubuntu userspace; a JavaScript prompt pretending to be Bash is not an acceptable substitute.
-- Persistent guest storage must use browser-managed storage (for example IndexedDB) with explicit quota and export/import controls.
+- User projects and files are saved inside the OS workspace and guest virtual disk. There is no standalone Workspace Manager page.
+- Persistent guest disk data must use browser-managed storage (for example IndexedDB/OPFS) and survive reloads and browser restarts where browser storage permits.
+- GitHub cloud save is an optional feature exposed by the OS account/workspace settings, not a separate website or required login.
 - Browser sandboxing limits host filesystem, USB, GPU, networking and background execution. These limitations must be visible in the product.
 
 ## Runtime evaluation (2026-12)
-
-The first candidates were checked against the actual Ubuntu 24.04 amd64 target:
 
 | Runtime | Verified capability | Decision |
 | --- | --- | --- |
@@ -26,10 +26,10 @@ References:
 
 ## Runtime selection gate
 
-Do not commit to a runtime until a proof of concept boots the target Ubuntu userspace, runs Bash and APT, persists a file after reload, and works without a separately hosted terminal API.
+Do not commit to a runtime until a proof of concept boots the target Ubuntu userspace, runs Bash and APT, persists files in the guest virtual disk after reload, and works without a separately hosted terminal API.
 
-The runtime evaluation must verify CPU architecture support, kernel compatibility, disk image format, browser support, licensing, asset size and performance. A 32-bit x86 emulator must not be assumed to boot a standard amd64 Ubuntu image.
+Verify CPU architecture support, kernel compatibility, disk image format, browser support, licensing, asset size and performance. A 32-bit x86 emulator must not be assumed to boot a standard amd64 Ubuntu image.
 
 ## Current status
 
-No compatible full-system browser runtime has been verified for the Ubuntu 24.04 amd64 target. Web Edition therefore remains blocked at runtime selection; the old remote-terminal backend is not a substitute and will not be presented as a browser-booted Linux OS.
+No compatible full-system browser runtime has been verified for the Ubuntu 24.04 amd64 target. Web Edition remains blocked at runtime selection; the old remote-terminal backend is not a substitute and will not be presented as a browser-booted Linux OS.
