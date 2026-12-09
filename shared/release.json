@@ -1,14 +1,14 @@
 {
   "product": "OpenWeb Linux",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "productType": "web-operating-system",
+  "distribution": "browser-only",
   "base": {
     "distribution": "ubuntu",
     "version": "24.04",
     "codename": "noble"
   },
-  "architectures": [
-    "amd64"
-  ],
+  "architectures": ["amd64"],
   "editions": {
     "web": {
       "execution": "browser-x86-64-wasm-emulator",
@@ -21,11 +21,6 @@
       "networking": "pending",
       "persistentGuestStorage": "pending",
       "blocker": "Cross-origin runtime delivery and full desktop boot must be verified in the deployed browser"
-    },
-    "local": {
-      "execution": "native-linux",
-      "requiresInternetAfterInstall": false,
-      "status": "rootfs-bootstrap"
     }
   },
   "desktop": {
