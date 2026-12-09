@@ -22,9 +22,13 @@ jobs:
       - name: Validate guest branding installer
         run: |
           bash -n guest/branding/apply-branding.sh
+          bash -n guest/build-custom-iso.sh
           test -s guest/branding/openweb-linux.svg
           test -s guest/branding/wallpaper.svg
           test -s guest/branding/gtk.css
+          grep -q "xfce4-panel.xml" guest/branding/apply-branding.sh
+          test -s guest/build-custom-iso.sh
+          test -s .github/workflows/build-guest.yml
           test -s web/assets/openweb-linux.svg
       - name: Test workspace storage path validation
         run: node --test core/workspaces/workspace-store.test.mjs
