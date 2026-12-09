@@ -11,7 +11,7 @@ for cmd in curl sha256sum xorriso unsquashfs mksquashfs mount umount chroot find
 if [[ $EUID -ne 0 ]]; then echo "Run as root." >&2; exit 1; fi
 mkdir -p "$WORK" "$(dirname "$OUTPUT")"
 ISO_TREE="$WORK/iso"; ROOTFS="$WORK/rootfs"
-SQUASHFS="$ISO_TREE/casper/filesystem.squashfs"
+SQUASHFS="$ISO_TREE/casper/minimal.squashfs"
 NEW_SQUASHFS="$WORK/filesystem.squashfs"
 MOUNTS=()
 cleanup() { for target in "${MOUNTS[@]:-}"; do umount -lf "$target" 2>/dev/null || true; done; }
@@ -23,7 +23,7 @@ EXPECTED="$(awk -v f="$ISO_NAME" '$2 == f || $2 == "*" f {print $1; exit}' "$WOR
 echo "$EXPECTED  $BASE_ISO" | sha256sum -c -
 rm -rf "$ISO_TREE" "$ROOTFS"; mkdir -p "$ISO_TREE" "$ROOTFS"
 xorriso -osirrox on -indev "$BASE_ISO" -extract / "$ISO_TREE" >/dev/null
-[[ -s "$SQUASHFS" ]] || { echo "Base ISO lacks casper/filesystem.squashfs" >&2; exit 1; }
+[[ -s "$SQUASHFS" ]] || { echo "Base ISO lacks casper/minimal.squashfs" >&2; exit 1; }
 unsquashfs -no-progress -d "$ROOTFS" "$SQUASHFS"
 for path in dev proc sys; do
   mount --rbind "/$path" "$ROOTFS/$path"
@@ -39,12 +39,18 @@ rm -f "$ROOTFS/etc/resolv.conf"
 cleanup; MOUNTS=()
 mksquashfs "$ROOTFS" "$NEW_SQUASHFS" -noappend -comp xz -b 1M -processors "$(nproc)" -no-progress
 install -m 0644 "$NEW_SQUASHFS" "$SQUASHFS"
-du -sx --block-size=1 "$ROOTFS" | awk '{print $1}' > "$ISO_TREE/casper/filesystem.size"
+chroot "$ROOTFS" dpkg-query -W -f='${Package} ${Version}\n' | sort > "$ISO_TREE/casper/minimal.manifest"
+install -m 0644 "$ISO_TREE/casper/minimal.manifest" "$ISO_TREE/casper/filesystem.manifest"
+du -sx --block-size=1 "$ROOTFS" | awk '{print $1}' > "$ISO_TREE/casper/minimal.size"
+install -m 0644 "$ISO_TREE/casper/minimal.size" "$ISO_TREE/casper/filesystem.size"
 printf 'OpenWeb Linux %s — Ubuntu 24.04.5 LTS base (XFCE)\n' "$VERSION" > "$ISO_TREE/.disk/info"
 (cd "$ISO_TREE"; find . -type f ! -name md5sum.txt -print0 | sort -z | xargs -0 md5sum > md5sum.txt)
 xorriso -indev "$BASE_ISO" -outdev "$OUTPUT" \
-  -map "$SQUASHFS" /casper/filesystem.squashfs \
+  -map "$SQUASHFS" /casper/minimal.squashfs \
+  -map "$ISO_TREE/casper/minimal.size" /casper/minimal.size \
   -map "$ISO_TREE/casper/filesystem.size" /casper/filesystem.size \
+  -map "$ISO_TREE/casper/minimal.manifest" /casper/minimal.manifest \
+  -map "$ISO_TREE/casper/filesystem.manifest" /casper/filesystem.manifest \
   -map "$ISO_TREE/.disk/info" /.disk/info \
   -map "$ISO_TREE/md5sum.txt" /md5sum.txt \
   -boot_image any replay >/dev/null
