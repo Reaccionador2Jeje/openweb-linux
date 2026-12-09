@@ -148,7 +148,9 @@
     ui.notice.textContent = "Sistema apagado. El guardado persistente de archivos y sesiones sigue en desarrollo.";
   }
 
-  ui.boot.addEventListener("click", () => {\n    const request = document.documentElement.requestFullscreen?.();\n    if (request && typeof request.catch === "function") request.catch(() => {});
+  ui.boot.addEventListener("click", () => {
+    const request = document.documentElement.requestFullscreen?.();
+    if (request && typeof request.catch === "function") request.catch(() => {});
     if (emulator && running) {
       stopSystem();
       startSystem();
