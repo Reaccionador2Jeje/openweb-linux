@@ -8,11 +8,14 @@ Al abrir el repositorio publicado en GitHub Pages, la raíz redirige directament
 
 - Interfaz de arranque del sistema web.
 - Motor experimental v86_64 para emulación x86-64.
-- Perfil invitado Xubuntu 24.04 Minimal con escritorio XFCE.
+- Perfil invitado Ubuntu/Xubuntu 24.04.5 con escritorio XFCE.
+- Identidad nativa OpenWeb Linux para XFCE: tema GTK, panel, menú, iconos, fondo, LightDM y splash.
+- Constructor reproducible de imagen invitada en `guest/build-custom-iso.sh` y workflow `Build OpenWeb Linux XFCE guest image`.
+- La imagen personalizada se publica como artefacto de Actions y, si cabe en el límite por archivo de GitHub Releases, como asset de una prerelease.
 - Controles de iniciar, pausar, reanudar, apagar y pantalla completa.
 - Guardado persistente del disco virtual, red invitada e integración completa de sesiones: pendientes de implementación y validación.
 
-La primera carga descarga una imagen de Linux de aproximadamente 3 GB. El rendimiento depende del navegador y de la memoria disponible.
+La imagen invitada personalizada se construye a partir de Xubuntu 24.04.5 Minimal y se verifica contra el SHA256 oficial. La URL pública de arranque no debe cambiarse hasta que el artefacto esté construido, publicado en un alojamiento permanente y probado. El rendimiento depende del navegador y de la memoria disponible.
 
 ## Guardado integrado
 
