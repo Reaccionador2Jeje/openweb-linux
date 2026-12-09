@@ -1,6 +1,6 @@
 {
   "id": "openweb-xubuntu-24.04",
-  "name": "OpenWeb Linux 0.1 — XFCE",
+  "name": "OpenWeb Linux 0.3 — XFCE",
   "base": "Ubuntu 24.04.5 LTS",
   "desktop": "XFCE",
   "architecture": "x86_64",
@@ -11,5 +11,13 @@
   "maximumMemoryMiB": 3072,
   "networking": "disabled-until-browser-relay-is-integrated",
   "persistence": "not-yet-integrated",
-  "status": "experimental-boot-prototype"
+  "status": "experimental-boot-prototype",
+  "branding": {
+    "package": "guest/branding",
+    "theme": "OpenWeb-Dark",
+    "windowManagerTheme": "Arc-Dark",
+    "iconTheme": "Papirus-Dark",
+    "wallpaper": "OpenWeb Linux abstract navy/cyan/violet",
+    "status": "created-not-yet-applied-to-live-guest"
+  }
 }
