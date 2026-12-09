@@ -59,7 +59,7 @@
     document.body.classList.add("is-running");
     ui.screen.innerHTML = '<div class="screen-placeholder">Descargando motor WebAssembly…</div><canvas></canvas>';
     status("Cargando motor x86-64");
-    ui.notice.textContent = "OpenWeb Linux está descargando el motor de virtualización y después arrancará Xubuntu 24.04 XFCE. La ISO se transmite por partes; no se guarda completa en el servidor de OpenWeb.";
+    ui.notice.textContent = "OpenWeb Linux está cargando su entorno Linux dentro del navegador.";
 
     try {
       await loadEngine();
@@ -145,10 +145,10 @@
     ui.boot.disabled = false;
     ui.boot.textContent = "Iniciar OpenWeb Linux";
     status("Sistema apagado", "ready");
-    ui.notice.textContent = "La máquina virtual se apagó. La sesión live no conserva automáticamente los cambios al cerrar la pestaña; el almacenamiento persistente del sistema se integrará en la siguiente fase.";
+    ui.notice.textContent = "Sistema apagado. El guardado persistente de archivos y sesiones sigue en desarrollo.";
   }
 
-  ui.boot.addEventListener("click", () => {
+  ui.boot.addEventListener("click", () => {\n    const request = document.documentElement.requestFullscreen?.();\n    if (request && typeof request.catch === "function") request.catch(() => {});
     if (emulator && running) {
       stopSystem();
       startSystem();
