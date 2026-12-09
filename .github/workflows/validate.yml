@@ -1,4 +1,4 @@
-name: Validate OpenWeb Linux foundation
+name: Validate OpenWeb Linux web system
 
 on:
   push:
@@ -14,10 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Validate shell scripts
-        run: |
-          bash -n local/build-rootfs.sh
-          bash -n local/first-boot-setup.sh
       - name: Check JavaScript syntax
         run: |
           node --check core/workspaces/workspace-store.js
@@ -29,14 +25,12 @@ jobs:
         run: |
           python3 -m json.tool shared/release.json >/dev/null
           python3 -m json.tool web/profiles/openweb-xubuntu-24.04.json >/dev/null
-      - name: Check required OS files
+      - name: Check required web OS files
         run: |
           test -s README.md
+          test -s index.html
           test -s core/workspaces/workspace-store.js
           test -s core/workspaces/github-sync.js
-          test -s core/workspaces/README.md
-          test -s local/README.md
-          test -s local/first-boot-setup.sh
           test -s web/index.html
           test -s web/os.css
           test -s web/os.js
@@ -45,3 +39,4 @@ jobs:
           test -s docs/ARCHITECTURE.md
           test ! -e web/sync/index.html
           test ! -e web/sync/app.js
+          test ! -e local/build-rootfs.sh
