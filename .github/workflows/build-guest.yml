@@ -40,7 +40,7 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xorriso squashfs-tools
       - name: Build branded Xubuntu-based guest
         env:
-          OPENWEB_VERSION: ${{ inputs.version }}
+          OPENWEB_VERSION: ${{ inputs.version || '0.3.0' }}
           OPENWEB_OUTPUT_ISO: ${{ runner.temp }}/openweb-linux-xfce-${{ inputs.version }}-amd64.iso
         run: |
           sudo --preserve-env=OPENWEB_VERSION,OPENWEB_OUTPUT_ISO bash guest/build-custom-iso.sh
@@ -60,7 +60,7 @@ jobs:
           retention-days: 14
           compression-level: 0
       - name: Publish GitHub Release asset when size permits
-        if: inputs.publish_release
+        if: github.event_name == 'push' || inputs.publish_release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
