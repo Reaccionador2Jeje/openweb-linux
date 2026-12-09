@@ -1,35 +1,58 @@
-# Web Edition
+# OpenWeb Linux Web Edition
 
-Web Edition is intended to boot a real Linux guest inside the browser, with no always-on application server.
+The first browser OS prototype is available at `web/index.html`.
 
-## Non-negotiable design
+## What it does
 
-- GitHub Pages or another static host serves HTML, JavaScript, WebAssembly, kernel and disk assets.
-- CPU execution, guest memory and virtual devices run in the browser.
-- The guest has its own Linux kernel and Ubuntu userspace; a JavaScript prompt pretending to be Bash is not an acceptable substitute.
-- User projects and files are saved inside the OS workspace and guest virtual disk. There is no standalone Workspace Manager page.
-- Persistent guest disk data must use browser-managed storage (for example IndexedDB/OPFS) and survive reloads and browser restarts where browser storage permits.
-- GitHub cloud save is an optional feature exposed by the OS account/workspace settings, not a separate website or required login.
-- Browser sandboxing limits host filesystem, USB, GPU, networking and background execution. These limitations must be visible in the product.
+- Loads the x86-64 emulator API from the upstream v86_64 hosted build.
+- Creates a virtual x86-64 PC in the browser using WebAssembly.
+- Streams the official Xubuntu 24.04.5 Minimal amd64 live ISO.
+- Boots an XFCE desktop with a default 1536 MiB guest memory setting.
+- Provides start, pause/resume, stop and fullscreen controls.
+- Does not send terminal input or guest execution to an OpenWeb server.
 
-## Runtime evaluation (2026-12)
+## Runtime
 
-| Runtime | Verified capability | Decision |
-| --- | --- | --- |
-| v86 | Browser x86 emulator, but its documented CPU does not implement 64-bit extensions and its supported Ubuntu guests are older i386 releases. | Not compatible with the Local Edition's Ubuntu 24.04 amd64 rootfs. |
-| CheerpX | Runs 32-bit x86 Linux binaries client-side using a Linux syscall compatibility layer. Its documentation describes full-system emulation as work in progress. | Worth a later proof of concept, but not yet evidence of a bootable Ubuntu 24.04 desktop guest. |
+The prototype uses [v86_64](https://github.com/portlandhodl/v86_64), a BSD-licensed x86-64 fork of v86 with long-mode CPU support and a WebAssembly JIT. Its upstream project documents 64-bit Linux desktop boot support and an embedding API.
 
-References:
+The browser page currently loads:
+- `build/libv86.js`
+- `build/v86.wasm`
+- SeaBIOS and VGA BIOS assets
 
-- v86 compatibility and CPU limits: https://github.com/copy/v86
-- CheerpX architecture and current scope: https://cheerpx.io/docs/overview
+from `https://portlandhodl.github.io/v86_64/`. This is a development shortcut, not the final distribution architecture. Before a stable release, pin a reviewed upstream commit, build the emulator in our own workflow, and host the reviewed artifacts with OpenWeb Linux. Cross-origin asset loading must be tested in the actual GitHub Pages deployment.
 
-## Runtime selection gate
+## Guest image
 
-Do not commit to a runtime until a proof of concept boots the target Ubuntu userspace, runs Bash and APT, persists files in the guest virtual disk after reload, and works without a separately hosted terminal API.
+The initial guest is the official Xubuntu 24.04.5 Minimal amd64 image:
 
-Verify CPU architecture support, kernel compatibility, disk image format, browser support, licensing, asset size and performance. A 32-bit x86 emulator must not be assumed to boot a standard amd64 Ubuntu image.
+`https://cdimage.ubuntu.com/xubuntu/releases/24.04.5/release/xubuntu-24.04.5-minimal-amd64.iso`
 
-## Current status
+It is approximately 3.0 GB and is streamed by the emulator. The browser needs internet access to retrieve the runtime, BIOS and ISO. The guest network adapter is not enabled yet.
 
-No compatible full-system browser runtime has been verified for the Ubuntu 24.04 amd64 target. Web Edition remains blocked at runtime selection; the old remote-terminal backend is not a substitute and will not be presented as a browser-booted Linux OS.
+## Hardware and performance
+
+- Guest architecture: x86-64.
+- Default guest RAM: 1536 MiB.
+- Configurable guest RAM: 1024, 1536, 2048 or 3072 MiB.
+- One emulated CPU.
+- No 3D acceleration; graphical performance depends heavily on the host CPU and browser.
+- Computers with around 4 GB total RAM may struggle because the browser, emulator and guest share host memory.
+
+## Important unfinished work
+
+1. Verify that the hosted emulator JavaScript, WebAssembly and BIOS assets load cross-origin from OpenWeb Linux Pages.
+2. Verify a complete Xubuntu desktop boot in Chrome/Firefox and record actual results.
+3. Build and host a pinned v86_64 revision instead of relying on the upstream hosted deployment.
+4. Add a persistent virtual disk backed by IndexedDB/OPFS and connect it to `core/workspaces/`.
+5. Integrate optional guest networking through a reviewed relay, without making a remote terminal server mandatory.
+6. Add restore/checkpoint support and test storage quotas and recovery.
+
+Until these are complete, describe Web Edition as an experimental boot prototype, not a stable daily-use operating system.
+
+## References
+
+- v86_64 repository and embedding API: https://github.com/portlandhodl/v86_64
+- v86_64 Xubuntu 24.04 example: https://github.com/portlandhodl/v86_64/blob/master/examples/xubuntu.html
+- Xubuntu release images: https://cdimage.ubuntu.com/xubuntu/releases/24.04.5/release/
+- Third-party notices: [THIRD_PARTY.md](THIRD_PARTY.md)
