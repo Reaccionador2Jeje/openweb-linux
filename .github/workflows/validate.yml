@@ -25,7 +25,8 @@ jobs:
           test -s guest/branding/openweb-linux.svg
           test -s guest/branding/wallpaper.svg
           test -s guest/branding/gtk.css
-          test -s web/assets/openweb-linux.svg\n      - name: Test workspace storage path validation
+          test -s web/assets/openweb-linux.svg
+      - name: Test workspace storage path validation
         run: node --test core/workspaces/workspace-store.test.mjs
       - name: Validate JSON metadata
         run: |
