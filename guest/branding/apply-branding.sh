@@ -24,6 +24,21 @@ install -m 0644 "$(dirname "$0")/wallpaper.svg" "$WALLPAPER_DIR/openweb-default.
 install -m 0644 "$(dirname "$0")/gtk.css" "$THEME_DIR/gtk.css"
 install -m 0644 "$(dirname "$0")/gtk.css" "$ROOT/etc/skel/.config/gtk-3.0/gtk.css"
 
+cat > "$ROOT/usr/share/themes/OpenWeb-Dark/index.theme" <<'THEME'
+[Desktop Entry]
+Name=OpenWeb Dark
+Type=X-GNOME-Metatheme
+Comment=OpenWeb Linux dark desktop theme
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=OpenWeb-Dark
+MetacityTheme=Arc-Dark
+IconTheme=Papirus-Dark
+CursorTheme=Adwaita
+THEME
+
+
 cat > "$ROOT/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml" <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xsettings" version="1.0">
@@ -141,7 +156,7 @@ if [[ "${OPENWEB_INSTALL_PACKAGES:-0}" == "1" ]]; then
   if command -v apt-get >/dev/null 2>&1; then
     chroot "$ROOT" apt-get update
     chroot "$ROOT" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      arc-theme papirus-icon-theme fonts-inter plymouth plymouth-themes
+      arc-theme papirus-icon-theme fonts-inter plymouth plymouth-themes xfce4-whiskermenu-plugin
     chroot "$ROOT" apt-get clean
   else
     echo "apt-get unavailable; skipping optional theme packages." >&2
