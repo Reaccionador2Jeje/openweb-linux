@@ -19,7 +19,13 @@ jobs:
           node --check core/workspaces/workspace-store.js
           node --check core/workspaces/github-sync.js
           node --check web/os.js
-      - name: Validate guest branding installer\n        run: |\n          bash -n guest/branding/apply-branding.sh\n          test -s guest/branding/openweb-linux.svg\n          test -s guest/branding/wallpaper.svg\n          test -s guest/branding/gtk.css\n          test -s web/assets/openweb-linux.svg\n      - name: Test workspace storage path validation
+      - name: Validate guest branding installer
+        run: |
+          bash -n guest/branding/apply-branding.sh
+          test -s guest/branding/openweb-linux.svg
+          test -s guest/branding/wallpaper.svg
+          test -s guest/branding/gtk.css
+          test -s web/assets/openweb-linux.svg\n      - name: Test workspace storage path validation
         run: node --test core/workspaces/workspace-store.test.mjs
       - name: Validate JSON metadata
         run: |
