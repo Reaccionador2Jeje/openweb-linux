@@ -20,18 +20,25 @@ The shared implementation is in `core/workspaces/`. It is a system service/libra
 - The Local Edition stores work in the installed user's filesystem and must survive reboot and OS updates.
 - GitHub is an optional cloud backup/restore provider called by the OS account and workspace settings. It must never be required for local save, boot or sign-in.
 
-The core library already supports IndexedDB workspace files, snapshot export/restore with SHA-256 integrity checks, safe path validation and a GitHub Git-Database adapter. The desktop integration, guest virtual-disk integration and secure GitHub authorization are not yet complete.
+## Web Edition
+
+The first boot prototype is in `web/`. It loads v86_64, an x86-64 PC emulator with a WebAssembly JIT, and boots the official Xubuntu 24.04.5 Minimal amd64 live ISO. The guest provides a real Linux kernel and XFCE desktop; the guest executes locally in the browser, not on a remote terminal server.
+
+The initial integration has start, pause/resume, stop and fullscreen controls. The default guest RAM is 1536 MiB to leave some memory for modest host machines. The ISO is streamed from the official Ubuntu CD image service.
+
+Current limitations are explicit:
+- emulator JS/WASM/BIOS assets are temporarily loaded from the upstream v86_64 GitHub Pages site;
+- cross-origin asset and ISO streaming must be verified on the deployed OpenWeb Pages origin;
+- guest networking is not connected;
+- guest virtual disk persistence is not connected to `core/workspaces/`;
+- session restore/checkpoints are not yet implemented.
+
+The next release gate is to pin and host the emulator build, verify the full desktop boot in supported browsers, and connect a persistent virtual disk to the workspace subsystem.
 
 ## Local Edition / ISO
 
-The current build creates an Ubuntu Noble root filesystem with XFCE and common desktop packages. It is an archive for development, not a bootable ISO. The next local milestones are boot integration, installer/ISO creation, persistent user home integration and hardware testing.
-
-## Web Edition
-
-The target is a browser-side virtual machine with a real Linux kernel and Ubuntu userspace. Static hosting is sufficient for distribution. A server may optionally provide downloads, account sync or collaboration, but must not be required to boot the guest or open its terminal.
-
-A browser cannot directly execute the host Linux kernel. Web Edition therefore needs a compatible virtualized/emulated guest runtime. It must not silently fall back to a fake shell or a remote terminal. Workspace persistence must attach to the guest's virtual disk, not appear as a separate web app.
+The current build creates an Ubuntu Noble root filesystem with XFCE and common desktop packages. It is an archive for development, not a bootable ISO. Boot integration, installer/ISO creation, persistent user home integration and hardware testing remain pending.
 
 ## Legacy migration
 
-The current `public/` TTY frontend and `backend/` server are retained while the new runtime is built. They are not dependencies of the new product.
+The old `public/` TTY frontend and `backend/` server are retained temporarily for reference. They are not dependencies of the new OS boot path.
