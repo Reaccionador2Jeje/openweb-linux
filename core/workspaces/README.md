@@ -10,7 +10,7 @@ This directory contains OS-level workspace persistence components. It is not a s
 - Individual files are limited to 5 MiB and a workspace to 50 MiB.
 - It supports storing, listing, deleting and snapshotting files.
 - Snapshots include SHA-256 hashes and can be restored after integrity checks.
-- The current IndexedDB adapter is a Web Edition prototype. The Local Edition still needs a native filesystem adapter and integration with the desktop, file manager and applications.
+- The current IndexedDB adapter is a Web Edition prototype. The adapter still needs integration with the guest desktop, file manager and applications.
 
 Example:
 
@@ -38,8 +38,8 @@ The selected repository must be private and writable. The adapter validates file
 ## Integration requirements
 
 - The Web Edition must attach workspace persistence to the guest's persistent virtual disk and browser storage.
-- The Local Edition must implement a native filesystem adapter using the installed user's home/workspace directories.
-- The desktop shell, file manager and applications must call the same workspace/session service.
+- The Web Edition must attach the adapter to persistent guest storage.
+- The guest desktop shell, file manager and applications must call the same workspace/session service.
 - GitHub sync must be an optional OS settings feature. It must never be required for local save, sign-in or boot.
 - Do not store credentials, SSH keys, browser profiles or the full home directory in workspace backups.
 
