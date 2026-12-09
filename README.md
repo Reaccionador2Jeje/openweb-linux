@@ -2,24 +2,29 @@
 
 **OpenWeb Linux is an Ubuntu-based operating system with two editions: Web and Local/ISO.** It is being built as an actual operating system, not as a collection of standalone web tools.
 
-> **Development status:** foundation stage. The Ubuntu userspace, graphical desktop, browser-side boot and native ISO boot are separate milestones. This repository does not claim that the complete OS or ISO is ready.
+> **Development status:** the Web Edition now has an experimental x86-64 browser boot interface configured for Xubuntu 24.04 XFCE. Runtime delivery, browser compatibility, guest networking and persistent guest storage still require validation. The Local Edition currently produces a root filesystem archive, not a bootable ISO.
 
 ## Product goals
 
 - **Ubuntu base:** Ubuntu Noble 24.04 LTS userspace and packages.
-- **Web Edition:** boot a real Linux environment inside the browser. Static hosting distributes the runtime; no permanently running terminal server is required.
+- **Web Edition:** boot a real Linux environment inside the browser using WebAssembly x86-64 emulation. No permanently running terminal server is required.
 - **Local Edition / ISO:** install and run the same system locally with native Linux processes and filesystem access.
-- **Integrated work saving:** projects, files, settings and restorable session checkpoints are features of the operating system itself. There will be no separate Workspace Manager website.
+- **Integrated work saving:** projects, files, settings and restorable session checkpoints are features of the operating system itself. There is no separate Workspace Manager website.
 - **Local-first storage:** work is saved to the OS's own persistent storage. The Web Edition will use browser-managed virtual disk storage; the ISO edition will use its installed filesystem.
 - **Optional GitHub cloud save:** users may connect GitHub to back up and restore selected projects and checkpoints across devices. This is not the Linux login and is never required to boot or use the OS.
 - **No mandatory hosted backend:** remote services may be optional, never a prerequisite for basic local use or browser boot.
-- **Honest capabilities:** until a real Linux runtime boots, the interface must identify itself as a launcher, not a working OS.
+
+## Start Web Edition
+
+Open [OpenWeb Linux Web Edition](web/). The current prototype boots the official Xubuntu 24.04.5 Minimal amd64 live image in a browser-hosted x86-64 emulator. The guest uses XFCE and runs locally in WebAssembly; it is not a remote desktop.
+
+The first boot streams an approximately 3 GB ISO, so use a stable connection and keep the tab open. The default virtual RAM is 1536 MiB. On low-memory computers the experience may be slow or the browser may terminate the tab. Guest networking and persistent disk/session saving are not yet connected. The emulator assets are currently loaded from the upstream v86_64 GitHub Pages deployment; a stable release must pin, review and host its own build.
 
 ## Editions
 
 | Edition | Execution | Persistence | Status |
 |---|---|---|---|
-| Web | Browser-side Linux runtime / emulator | Browser virtual disk, later IndexedDB-backed | Runtime evaluation |
+| Web | Browser-side x86-64 emulator / WebAssembly | Guest virtual disk integration pending | Experimental boot prototype |
 | Local / ISO | Native Ubuntu-based Linux | Installed filesystem | Rootfs bootstrap |
 | Remote (optional) | User-managed host, if explicitly configured | Host-managed | Legacy integration only |
 
@@ -28,7 +33,7 @@
 ```text
 core/       Shared OS services, workspace persistence and session data
 shared/     Cross-edition release and package configuration
-web/        Browser OS runtime and browser-specific storage adapter
+web/        Browser OS interface, emulator integration and guest profiles
 local/      Native Linux bootstrap, installer and ISO tooling
 assets/     Desktop artwork, icons and boot assets
 scripts/    Build, validation and release tooling
@@ -56,18 +61,17 @@ OPENWEB_SUITE=noble OPENWEB_ARCH=amd64 OPENWEB_MIRROR=https://archive.ubuntu.com
 
 ## Integrated work and session persistence
 
-The shared persistence implementation lives in [core/workspaces](core/workspaces/). It is an OS subsystem/library, not a standalone user-facing website. It provides local workspace file storage, safe path handling, snapshots, integrity verification and restore operations. The Web Edition will connect it to the guest's persistent virtual disk; the Local Edition will connect it to the installed user's home/workspace directories.
+The shared persistence implementation lives in [core/workspaces](core/workspaces/). It is an OS subsystem/library, not a standalone user-facing website. The Web Edition must connect it to a persistent guest virtual disk; the Local Edition must connect it to the installed user's home/workspace directories.
 
-GitHub synchronization is a separate optional adapter. It will be called from the operating system's account/settings and workspace interfaces after secure GitHub authorization is implemented. It stores selected work and checkpoints in a dedicated private repository. It does not save live RAM or running processes. See [docs/GITHUB_SYNC.md](docs/GITHUB_SYNC.md).
+GitHub synchronization is a separate optional adapter. It will be called from the operating system's account/settings and workspace interfaces after secure GitHub authorization is implemented. See [docs/GITHUB_SYNC.md](docs/GITHUB_SYNC.md).
 
 ## Development principles
 
-1. Build and test the Ubuntu userspace independently of the browser interface.
+1. Keep Web Edition execution inside the browser; do not route terminal I/O to a hosted server.
 2. Integrate work saving into the OS desktop, file manager and applications.
-3. Implement Web Edition with a browser-side runtime; do not route terminal I/O to a hosted server.
-4. Implement Local Edition and ISO with native Linux filesystem services.
-5. Keep host integration explicit and permission-based.
-6. Never expose a Docker socket, host root filesystem, administrator token or unrestricted host shell to a public browser session.
+3. Implement Local Edition and ISO with native Linux filesystem services.
+4. Keep host integration explicit and permission-based.
+5. Never expose a Docker socket, host root filesystem, administrator token or unrestricted host shell to a public browser session.
 
 ## Legacy backend
 
