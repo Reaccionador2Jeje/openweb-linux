@@ -16,7 +16,8 @@ export function normalizeWorkspacePath(input) {
   if (parts.some(part => !part || part === "." || part === "..")) {
     throw new TypeError("Unsafe workspace path");
   }
-  if (parts[0].startsWith(".") || parts.some(part => part === ".ssh" || part === ".gnupg" || part === ".config")) {
+  const blockedDirectories = new Set([".ssh", ".gnupg", ".config", ".aws", ".azure", ".kube", ".docker", ".git"]);
+  if (parts[0].startsWith(".") || parts.some(part => blockedDirectories.has(part))) {
     throw new TypeError("Hidden and credential directories are excluded");
   }
   if (/\.(pem|key|p12|pfx|env)$/i.test(parts.at(-1)) || /(^|\/)(id_rsa|id_ed25519)(\.pub)?$/i.test(path)) {
@@ -74,9 +75,22 @@ export async function saveWorkspaceFile(workspaceId, inputPath, value) {
     const bytes = await blob.arrayBuffer();
     const sha256 = await digestHex(bytes);
     const tx = db.transaction(STORE, "readwrite");
-    tx.objectStore(STORE).put({ workspaceId, path, blob, size: blob.size, sha256, updatedAt: new Date().toISOString() });
+    tx.objectStore(STORE).put({ workspaceId, path, blob, size: blob.size, sha256, type: blob.type || "application/octet-stream", updatedAt: new Date().toISOString() });
     await transactionDone(tx);
     return { workspaceId, path, size: blob.size };
+  } finally {
+    db.close();
+  }
+}
+
+export async function deleteWorkspaceFile(workspaceId, inputPath) {
+  if (!/^[a-zA-Z0-9_-]{1,80}$/.test(workspaceId)) throw new TypeError("Invalid workspace ID");
+  const path = normalizeWorkspacePath(inputPath);
+  const db = await openDatabase();
+  try {
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).delete([workspaceId, path]);
+    await transactionDone(tx);
   } finally {
     db.close();
   }
