@@ -25,6 +25,10 @@ The image includes a regular `openweb` desktop account in the `sudo` group. Its 
 
 That script asks you to choose the `openweb` password and enables NetworkManager and LightDM in the guest. Copy the script into the guest before running it.
 
+## Work and session persistence
+
+In the installed OS, each user will keep projects and saved work in their own home directory on the persistent system filesystem. The desktop, file manager and apps will use the shared workspace service in `core/workspaces/` for safe workspace manifests, checkpoints and optional cloud backup. This functionality belongs inside the OS; it is not a separate Workspace Manager web page. GitHub sync remains optional and local files must work without an account or internet connection.
+
 ## Current boundary
 
-This milestone produces a root filesystem archive, not a bootable ISO or installer. It does not alter the build host's bootloader, partitions or operating system. Boot integration, installer generation and automated image tests are still pending.
+This milestone produces a root filesystem archive, not a bootable ISO or installer. It does not alter the build host's bootloader, partitions or operating system. Boot integration, persistent home setup, installer generation and automated image tests are still pending.
