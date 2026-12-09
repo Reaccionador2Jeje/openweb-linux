@@ -13,7 +13,12 @@ test("rejects traversal and absolute paths", () => {
 });
 
 test("rejects hidden credential directories and secret files", () => {
-  for (const path of [".ssh/id_ed25519", "project/.gnupg/key", "project/.env", "project/private.pem", "id_rsa"]) {
+  for (const path of [
+    ".ssh/id_ed25519", "project/.gnupg/key", "project/.env",
+    "project/private.pem", "id_rsa", "project/.aws/credentials",
+    "project/.azure/profile", "project/.kube/config",
+    "project/.docker/config.json", "project/.git/config"
+  ]) {
     assert.throws(() => normalizeWorkspacePath(path));
   }
 });
