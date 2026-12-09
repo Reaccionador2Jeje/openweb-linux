@@ -25,3 +25,19 @@ body.is-running .system-notice{display:none}
 body.is-running:fullscreen{background:#000}
 body.is-running:fullscreen .machine{height:100dvh}
 @media(max-width:600px){#os{padding:12px}.machine-bar{padding:8px}.machine-subtitle{display:none}.machine-actions{gap:4px}.tool-button{padding:7px 8px;font-size:9px}}
+
+
+/* OpenWeb Linux identity palette */
+:root{--bg:#080e1d;--panel:#14213a;--panel2:#1b2b49;--line:#2d4266;--text:#edf5ff;--muted:#9aaccb;--accent:#58e6d2;--green:#58e6d2}
+body{background:radial-gradient(ellipse at 78% 28%,#20204b 0,transparent 38%),radial-gradient(ellipse at 15% 0%,#103b48 0,transparent 42%),#080e1d}
+.boot-mark{background:transparent;box-shadow:none}
+.boot-logo{display:block;width:76px;height:76px;object-fit:contain;margin:0 0 20px;filter:drop-shadow(0 12px 28px #58e6d244)}
+.welcome .eyebrow{color:#58e6d2}
+.boot-button{background:linear-gradient(110deg,#58e6d2,#8d7bff);color:#071321;box-shadow:0 8px 28px #58e6d22b}
+.boot-button:hover{filter:brightness(1.1);box-shadow:0 10px 36px #58e6d244}
+.boot-card{background:linear-gradient(145deg,#182844ee,#101a2eee);border-color:#355078}
+.status-pill{border-color:#286a68;color:#9cf5e8;background:#123a3a88}
+.machine-bar,.machine-footer{background:#0c1729;border-color:#28405f}
+.tool-button{background:#1a2b46;border-color:#365176}
+.tool-button:hover{border-color:#58e6d2}
+.system-notice{color:#91a8c8}
