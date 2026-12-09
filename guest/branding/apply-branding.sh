@@ -51,7 +51,7 @@ cat > "$ROOT/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
         <property name="monitor0">
           <property name="workspace0">
             <property name="last-image" type="string" value="/usr/share/backgrounds/openweb-linux/openweb-default.svg"/>
-            <property name="image-style" type="int" value=" wallpaper"/>
+            <property name="image-style" type="int" value="5"/>
             <property name="rgba1" type="array">
               <value type="double" value="0.035"/>
               <value type="double" value="0.055"/>
@@ -70,7 +70,7 @@ cat > "$ROOT/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml" <<'XML
 <?xml version="1.0" encoding="UTF-8"?>
 <channel name="xfwm4" version="1.0">
   <property name="general">
-    <property name="theme" type="string" value="OpenWeb-Dark"/>
+    <property name="theme" type="string" value="Arc-Dark"/>
     <property name="title_font" type="string" value="Inter Bold 9"/>
     <property name="button_layout" type="string" value="O|HMC"/>
     <property name="use_compositing" type="bool" value="true"/>
