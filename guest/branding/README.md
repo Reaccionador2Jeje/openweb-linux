@@ -15,7 +15,7 @@ This directory contains the first native XFCE identity package for the Ubuntu 24
 Run as root from the repository checkout:
 
 ```sh
-OPENWEB_ROOT=/mnt/openweb-root OPENWEB_VERSION=0.3.0 OPENWEB_INSTALL_PACKAGES=1 sudo -E guest/branding/apply-branding.sh
+OPENWEB_ROOT=/mnt/openweb-root OPENWEB_VERSION=0.3.0 OPENWEB_INSTALL_PACKAGES=1 sudo -E bash guest/branding/apply-branding.sh
 ```
 
 The target must already contain a bootable Ubuntu/Xubuntu filesystem. The optional package stage installs Arc, Papirus, Inter and Plymouth assets during image creation. Do not run package installation during browser startup.
