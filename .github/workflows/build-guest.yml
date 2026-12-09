@@ -1,0 +1,71 @@
+name: Build OpenWeb Linux XFCE guest image
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: OpenWeb Linux guest version
+        required: true
+        default: "0.3.0"
+        type: string
+      publish_release:
+        description: Publish the ISO as a GitHub Release asset when it is below 2 GiB
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: openweb-guest-image
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Install image tools
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xorriso squashfs-tools
+      - name: Build branded Xubuntu-based guest
+        env:
+          OPENWEB_VERSION: ${{ inputs.version }}
+          OPENWEB_OUTPUT_ISO: ${{ runner.temp }}/openweb-linux-xfce-${{ inputs.version }}-amd64.iso
+        run: |
+          sudo --preserve-env=OPENWEB_VERSION,OPENWEB_OUTPUT_ISO bash guest/build-custom-iso.sh
+      - name: Generate checksums
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          cd "$RUNNER_TEMP"
+          sha256sum "openweb-linux-xfce-$VERSION-amd64.iso" > "openweb-linux-xfce-$VERSION-amd64.iso.sha256"
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openweb-linux-xfce-${{ inputs.version }}-amd64
+          path: |
+            ${{ runner.temp }}/openweb-linux-xfce-${{ inputs.version }}-amd64.iso
+            ${{ runner.temp }}/openweb-linux-xfce-${{ inputs.version }}-amd64.iso.sha256
+          retention-days: 14
+          compression-level: 0
+      - name: Publish GitHub Release asset when size permits
+        if: inputs.publish_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          ISO="$RUNNER_TEMP/openweb-linux-xfce-$VERSION-amd64.iso"
+          SIZE="$(stat -c '%s' "$ISO")"
+          LIMIT=$((2 * 1024 * 1024 * 1024))
+          if (( SIZE >= LIMIT )); then
+            echo "::warning::ISO exceeds GitHub's 2 GiB per-file limit. The workflow artifact is available for 14 days, but a permanent external object host is required before changing the public boot URL."
+            exit 0
+          fi
+          TAG="openweb-linux-$VERSION"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "OpenWeb Linux $VERSION — XFCE guest" --notes "Browser guest image for OpenWeb Linux. Ubuntu 24.04.5 base with native OpenWeb Linux branding." --prerelease
+          gh release upload "$TAG" "$ISO" "$ISO.sha256" --clobber
