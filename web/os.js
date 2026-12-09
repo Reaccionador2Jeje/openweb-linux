@@ -20,7 +20,6 @@
   let running = false;
   let paused = false;
   let scriptPromise = null;
-  let progressText = "";
 
   function status(message, state = "loading") {
     ui.state.textContent = message;
@@ -65,13 +64,12 @@
     try {
       await loadEngine();
       const memoryMB = Number(ui.memory.value);
-      const screen = ui.screen;
-      screen.innerHTML = '<div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas style="display:none"></canvas>';
+      ui.screen.innerHTML = '<div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas style="display:none"></canvas>';
       emulator = new window.V86({
         wasm_path: VM_WASM,
         memory_size: memoryMB * 1024 * 1024,
         vga_memory_size: 16 * 1024 * 1024,
-        screen_container: screen,
+        screen_container: ui.screen,
         bios: { url: BIOS },
         vga_bios: { url: VGA_BIOS },
         cdrom: { url: UBUNTU_ISO, async: true },
@@ -83,8 +81,7 @@
       emulator.add_listener("download-progress", (event) => {
         if (event && event.lengthComputable && event.total > 1000000) {
           const percent = Math.round(event.loaded / event.total * 100);
-          progressText = "Descargando " + (event.file_name || "imagen del sistema") + " · " + percent + "%";
-          ui.runtime.textContent = progressText;
+          ui.runtime.textContent = "Descargando " + (event.file_name || "imagen del sistema") + " · " + percent + "%";
         }
       });
       emulator.add_listener("emulator-ready", () => {
@@ -99,8 +96,8 @@
         ui.stats.textContent = "x86-64 · 1 vCPU · " + memoryMB + " MB RAM";
       });
       emulator.add_listener("emulator-stopped", () => {
+        if (paused) return;
         running = false;
-        paused = false;
         status("Sistema apagado", "ready");
         ui.pause.disabled = true;
         ui.stop.disabled = true;
@@ -126,8 +123,8 @@
       ui.pause.textContent = "Pausar";
       status("Sistema en ejecución", "running");
     } else {
-      emulator.stop();
       paused = true;
+      emulator.stop();
       ui.pause.textContent = "Reanudar";
       status("Sistema pausado");
     }
@@ -135,10 +132,10 @@
 
   function stopSystem() {
     if (!emulator) return;
+    paused = false;
     try { emulator.stop(); } catch (error) { console.warn(error); }
     emulator = null;
     running = false;
-    paused = false;
     ui.machine.classList.add("hidden");
     ui.welcome.classList.remove("hidden");
     document.body.classList.remove("is-running");
