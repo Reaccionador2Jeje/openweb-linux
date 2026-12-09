@@ -1,0 +1,83 @@
+/* OpenWeb Linux desktop identity — GTK 3 / XFCE */
+@define-color ow_bg #10182a;
+@define-color ow_surface #18243a;
+@define-color ow_surface_alt #202f49;
+@define-color ow_accent #58e6d2;
+@define-color ow_accent_alt #8d7bff;
+@define-color ow_text #edf5ff;
+@define-color ow_muted #9aaccb;
+
+* {
+  -gtk-secondary-caret-color: @ow_accent;
+  outline-color: alpha(@ow_accent, 0.55);
+}
+
+window, .background {
+  background-color: @ow_bg;
+  color: @ow_text;
+}
+
+headerbar, .titlebar {
+  background-image: linear-gradient(to right, #17243b, #1b2440);
+  color: @ow_text;
+  border-color: #2c3d5d;
+  box-shadow: none;
+}
+
+headerbar button, button {
+  background-image: linear-gradient(to bottom, #263754, #1d2b43);
+  color: @ow_text;
+  border: 1px solid #35496c;
+  border-radius: 8px;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+button:hover {
+  background-image: none;
+  background-color: #304766;
+  border-color: @ow_accent;
+}
+
+button:checked, button:active {
+  background-image: none;
+  background-color: #174b4a;
+  border-color: @ow_accent;
+  color: #dffffa;
+}
+
+entry, textview, treeview, spinbutton, combobox, notebook, list {
+  background-color: #0c1424;
+  color: @ow_text;
+  border-color: #30415f;
+}
+
+selection, *:selected {
+  background-color: #245e63;
+  color: #ffffff;
+}
+
+tooltip {
+  background-color: #101a2d;
+  color: @ow_text;
+  border: 1px solid #435a80;
+  border-radius: 7px;
+}
+
+menubar, menu, popover, .context-menu {
+  background-color: @ow_surface;
+  color: @ow_text;
+  border-color: #344866;
+}
+
+/* XFCE panel and whisker menu */
+.xfce4-panel {
+  background-color: rgba(10, 17, 31, 0.96);
+  color: @ow_text;
+  border-top: 1px solid alpha(@ow_accent, 0.35);
+}
+
+#whiskermenu-window {
+  background-color: @ow_surface;
+  color: @ow_text;
+}
