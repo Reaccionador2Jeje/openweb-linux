@@ -1,6 +1,6 @@
 {
   "product": "OpenWeb Linux",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "productType": "web-operating-system",
   "distribution": "browser-only",
   "base": {
@@ -8,7 +8,9 @@
     "version": "24.04",
     "codename": "noble"
   },
-  "architectures": ["amd64"],
+  "architectures": [
+    "amd64"
+  ],
   "editions": {
     "web": {
       "execution": "browser-x86-64-wasm-emulator",
@@ -16,7 +18,7 @@
       "status": "experimental-boot-prototype",
       "runtimeVerified": false,
       "emulator": "v86_64",
-      "guest": "Xubuntu 24.04.5 Minimal amd64",
+      "guest": "OpenWeb Linux XFCE 0.3 (Xubuntu 24.04.5 base; custom image pending)",
       "defaultMemoryMiB": 1536,
       "networking": "pending",
       "persistentGuestStorage": "pending",
@@ -25,6 +27,12 @@
   },
   "desktop": {
     "name": "XFCE",
-    "status": "web-boot-prototype"
+    "theme": "OpenWeb-Dark",
+    "accentPalette": [
+      "#58e6d2",
+      "#8d7bff"
+    ],
+    "identityPackage": "guest/branding",
+    "status": "branding-package-created-not-yet-in-boot-image"
   }
 }
