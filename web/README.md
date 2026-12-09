@@ -1,12 +1,12 @@
 # OpenWeb Linux Web Edition
 
-The first browser OS prototype is available at `web/index.html`.
+The operating system starts directly from the repository root and its boot interface is `web/index.html`. There is no separate marketing site or downloadable OpenWeb Linux ISO.
 
 ## What it does
 
 - Loads the x86-64 emulator API from the upstream v86_64 hosted build.
 - Creates a virtual x86-64 PC in the browser using WebAssembly.
-- Streams the official Xubuntu 24.04.5 Minimal amd64 live ISO.
+- Uses the official Xubuntu 24.04.5 Minimal amd64 image as an internal boot medium for the Linux guest. This is not an OpenWeb Linux ISO release.
 - Boots an XFCE desktop with a default 1536 MiB guest memory setting.
 - Provides start, pause/resume, stop and fullscreen controls.
 - Does not send terminal input or guest execution to an OpenWeb server.
@@ -24,11 +24,11 @@ from `https://portlandhodl.github.io/v86_64/`. This is a development shortcut, n
 
 ## Guest image
 
-The initial guest is the official Xubuntu 24.04.5 Minimal amd64 image:
+The initial guest boot medium is the official Xubuntu 24.04.5 Minimal amd64 image:
 
 `https://cdimage.ubuntu.com/xubuntu/releases/24.04.5/release/xubuntu-24.04.5-minimal-amd64.iso`
 
-It is approximately 3.0 GB and is streamed by the emulator. The browser needs internet access to retrieve the runtime, BIOS and ISO. The guest network adapter is not enabled yet.
+It is approximately 3.0 GB and is streamed by the emulator. The browser needs internet access to retrieve the runtime, BIOS and guest boot image. The guest network adapter is not enabled yet.
 
 ## Hardware and performance
 
