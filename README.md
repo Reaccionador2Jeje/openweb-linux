@@ -1,82 +1,35 @@
 # OpenWeb Linux
 
-**OpenWeb Linux is an Ubuntu-based operating system with two editions: Web and Local/ISO.** It is being built as an actual operating system, not as a collection of standalone web tools.
+**OpenWeb Linux es exclusivamente un sistema operativo web.** No tendrá edición ISO, instalador local ni distribución de escritorio independiente.
 
-> **Development status:** the Web Edition now has an experimental x86-64 browser boot interface configured for Xubuntu 24.04 XFCE. Runtime delivery, browser compatibility, guest networking and persistent guest storage still require validation. The Local Edition currently produces a root filesystem archive, not a bootable ISO.
+Al abrir el repositorio publicado en GitHub Pages, la raíz redirige directamente al entorno de arranque del sistema. Al pulsar **Iniciar sistema**, el navegador solicita pantalla completa y arranca un entorno Linux x86-64 real mediante emulación WebAssembly. El escritorio XFCE se ejecuta en el dispositivo del usuario; no es un escritorio remoto ni una terminal falsa.
 
-## Product goals
+## Estado actual
 
-- **Ubuntu base:** Ubuntu Noble 24.04 LTS userspace and packages.
-- **Web Edition:** boot a real Linux environment inside the browser using WebAssembly x86-64 emulation. No permanently running terminal server is required.
-- **Local Edition / ISO:** install and run the same system locally with native Linux processes and filesystem access.
-- **Integrated work saving:** projects, files, settings and restorable session checkpoints are features of the operating system itself. There is no separate Workspace Manager website.
-- **Local-first storage:** work is saved to the OS's own persistent storage. The Web Edition will use browser-managed virtual disk storage; the ISO edition will use its installed filesystem.
-- **Optional GitHub cloud save:** users may connect GitHub to back up and restore selected projects and checkpoints across devices. This is not the Linux login and is never required to boot or use the OS.
-- **No mandatory hosted backend:** remote services may be optional, never a prerequisite for basic local use or browser boot.
+- Interfaz de arranque del sistema web.
+- Motor experimental v86_64 para emulación x86-64.
+- Perfil invitado Xubuntu 24.04 Minimal con escritorio XFCE.
+- Controles de iniciar, pausar, reanudar, apagar y pantalla completa.
+- Guardado persistente del disco virtual, red invitada e integración completa de sesiones: pendientes de implementación y validación.
 
-## Start Web Edition
+La primera carga descarga una imagen de Linux de aproximadamente 3 GB. El rendimiento depende del navegador y de la memoria disponible.
 
-Open [OpenWeb Linux Web Edition](web/). The current prototype boots the official Xubuntu 24.04.5 Minimal amd64 live image in a browser-hosted x86-64 emulator. The guest uses XFCE and runs locally in WebAssembly; it is not a remote desktop.
+## Guardado integrado
 
-The first boot streams an approximately 3 GB ISO, so use a stable connection and keep the tab open. The default virtual RAM is 1536 MiB. On low-memory computers the experience may be slow or the browser may terminate the tab. Guest networking and persistent disk/session saving are not yet connected. The emulator assets are currently loaded from the upstream v86_64 GitHub Pages deployment; a stable release must pin, review and host its own build.
+Los proyectos, archivos y puntos de recuperación deben guardarse dentro del propio sistema operativo, no en una página separada. El almacenamiento local del navegador será la fuente principal. GitHub podrá conectarse opcionalmente desde la configuración del sistema para copias de seguridad y recuperación entre dispositivos; no será obligatorio para iniciar OpenWeb Linux.
 
-## Editions
+El motor compartido de persistencia está en [core/workspaces](core/workspaces/). Todavía debe conectarse al disco virtual persistente del invitado y validarse.
 
-| Edition | Execution | Persistence | Status |
-|---|---|---|---|
-| Web | Browser-side x86-64 emulator / WebAssembly | Guest virtual disk integration pending | Experimental boot prototype |
-| Local / ISO | Native Ubuntu-based Linux | Installed filesystem | Rootfs bootstrap |
-| Remote (optional) | User-managed host, if explicitly configured | Host-managed | Legacy integration only |
-
-## Repository layout
+## Estructura
 
 ```text
-core/       Shared OS services, workspace persistence and session data
-shared/     Cross-edition release and package configuration
-web/        Browser OS interface, emulator integration and guest profiles
-local/      Native Linux bootstrap, installer and ISO tooling
-assets/     Desktop artwork, icons and boot assets
-scripts/    Build, validation and release tooling
-backend/    Legacy optional remote terminal backend
-docs/       Architecture and development documentation
+core/       Servicios del sistema y persistencia de trabajos
+shared/     Identidad y metadatos de versión
+web/        Arranque, escritorio web y motor x86-64
+assets/     Recursos visuales
+scripts/    Validación y automatización
+backend/    Componentes antiguos en retirada; no requeridos para arrancar
+docs/       Arquitectura y documentación
 ```
 
-## Local Ubuntu root filesystem
-
-On a Debian/Ubuntu x86_64 build machine:
-
-```sh
-sudo apt-get update
-sudo apt-get install -y debootstrap zstd ca-certificates systemd
-sudo ./local/build-rootfs.sh
-```
-
-The script creates a compressed Ubuntu 24.04 (Noble) root-filesystem archive under `dist/`. It does not overwrite the host OS, repartition disks, or install a bootloader. This is not yet a bootable ISO.
-
-Optional build settings:
-
-```sh
-OPENWEB_SUITE=noble OPENWEB_ARCH=amd64 OPENWEB_MIRROR=https://archive.ubuntu.com/ubuntu ./local/build-rootfs.sh
-```
-
-## Integrated work and session persistence
-
-The shared persistence implementation lives in [core/workspaces](core/workspaces/). It is an OS subsystem/library, not a standalone user-facing website. The Web Edition must connect it to a persistent guest virtual disk; the Local Edition must connect it to the installed user's home/workspace directories.
-
-GitHub synchronization is a separate optional adapter. It will be called from the operating system's account/settings and workspace interfaces after secure GitHub authorization is implemented. See [docs/GITHUB_SYNC.md](docs/GITHUB_SYNC.md).
-
-## Development principles
-
-1. Keep Web Edition execution inside the browser; do not route terminal I/O to a hosted server.
-2. Integrate work saving into the OS desktop, file manager and applications.
-3. Implement Local Edition and ISO with native Linux filesystem services.
-4. Keep host integration explicit and permission-based.
-5. Never expose a Docker socket, host root filesystem, administrator token or unrestricted host shell to a public browser session.
-
-## Legacy backend
-
-The existing `backend/` directory and old terminal/OAuth flow are retained temporarily for reference during migration. They are not dependencies of the new boot path.
-
-## License
-
-See `LICENSE` if present. Ubuntu is a trademark of Canonical; OpenWeb Linux is an independent project and is not an official Ubuntu product.
+OpenWeb Linux es un proyecto independiente. Ubuntu y Xubuntu son marcas de sus respectivos titulares; el proyecto no está afiliado oficialmente a Canonical.
