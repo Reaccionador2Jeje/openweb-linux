@@ -1,72 +1,25 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="OpenWeb Linux Web Edition: un escritorio Linux real ejecutándose en tu navegador.">
-  <title>OpenWeb Linux — Web Edition</title>
-  <link rel="stylesheet" href="./os.css">
-  <script src="./os.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d16"><meta name="description" content="OpenWeb Linux — sistema operativo web."><title>OpenWeb Linux</title>
+<link rel="stylesheet" href="./os.css"><script src="./os.js" defer></script>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <a class="brand" href="../" aria-label="OpenWeb Linux inicio"><span class="brand-mark">OW</span><span>OpenWeb <b>Linux</b></span></a>
-      <div class="top-meta"><span class="live-dot"></span><span id="system-state">Sistema apagado</span><span class="edition">WEB EDITION · 0.1.0</span></div>
-    </header>
-
-    <main>
-      <section class="welcome" id="welcome">
-        <div class="welcome-copy">
-          <p class="eyebrow">OPENWEB LINUX / WEB EDITION</p>
-          <h1>Tu escritorio.<br><span>Dentro del navegador.</span></h1>
-          <p class="intro">Un entorno Linux x86-64 real, ejecutado localmente en tu navegador mediante WebAssembly. No es una terminal falsa ni una sesión remota.</p>
-          <div class="boot-card">
-            <div class="boot-heading"><div><span class="small-label">IMAGEN DEL SISTEMA</span><h2>OpenWeb Linux 0.1 · XFCE</h2><p>Ubuntu 24.04 LTS · Xubuntu Minimal · amd64</p></div><span class="status-pill" id="boot-pill">LISTO PARA ARRANCAR</span></div>
-            <div class="settings">
-              <label for="memory">Memoria virtual</label>
-              <select id="memory">
-                <option value="1024">1024 MB · Muy ligero</option>
-                <option value="1536" selected>1536 MB · Recomendado para equipos modestos</option>
-                <option value="2048">2048 MB · Más espacio para aplicaciones</option>
-                <option value="3072">3072 MB · Requiere bastante RAM libre</option>
-              </select>
-            </div>
-            <button class="boot-button" id="boot">⏻ &nbsp; Iniciar OpenWeb Linux</button>
-            <p class="requirements">La primera carga puede ser larga: el sistema descarga por partes una imagen oficial de aproximadamente 3 GB. Mantén esta pestaña abierta.</p>
-          </div>
-        </div>
-        <aside class="spec-card">
-          <div class="spec-icon">⌘</div><p class="small-label">ENTORNO DE EJECUCIÓN</p><h3>Linux x86-64</h3>
-          <ul><li>Kernel Linux real</li><li>Escritorio XFCE</li><li>CPU emulada en WebAssembly</li><li>Sin servidor de terminal remoto</li><li>Memoria aislada del navegador</li></ul>
-          <div class="spec-note"><b>Experimental</b><br>El motor x86-64 está en desarrollo. El rendimiento depende del navegador y del equipo.</div>
-        </aside>
-      </section>
-
-      <section class="machine hidden" id="machine">
-        <div class="machine-bar">
-          <div class="machine-title"><span class="live-dot"></span><b>OpenWeb Linux</b><span class="machine-subtitle">Ubuntu 24.04 · XFCE</span></div>
-          <div class="machine-actions">
-            <button id="pause" class="tool-button" disabled>Pausar</button>
-            <button id="fullscreen" class="tool-button">Pantalla completa</button>
-            <button id="stop" class="tool-button danger" disabled>Apagar</button>
-          </div>
-        </div>
-        <div class="screen-frame">
-          <div id="screen_container" class="screen-container">
-            <div class="screen-placeholder">Preparando el hardware virtual…</div>
-            <canvas></canvas>
-          </div>
-        </div>
-        <div class="machine-footer"><span id="runtime-status">Esperando el motor de virtualización…</span><span id="runtime-stats">x86-64 · 1 vCPU</span></div>
-      </section>
-
-      <section class="notice" id="notice" role="status" aria-live="polite">
-        <span class="notice-icon">i</span><span id="notice-text">OpenWeb Linux se ejecuta dentro de la pestaña. No puede acceder directamente a los archivos del equipo anfitrión.</span>
-      </section>
-    </main>
-    <footer><span>OpenWeb Linux · Proyecto independiente</span><span>Motor: v86_64 · Ubuntu/Xubuntu</span></footer>
-  </div>
-</body>
-</html>
+<main id="os">
+<section class="welcome" id="welcome" aria-label="Arranque de OpenWeb Linux">
+<div class="boot-mark">OW</div><p class="eyebrow">OPENWEB LINUX · WEB SYSTEM</p><h1>OpenWeb Linux</h1>
+<p class="intro">Sistema operativo Linux x86-64 ejecutado en este navegador.</p>
+<div class="boot-card">
+<div class="boot-heading"><div><span class="small-label">SISTEMA</span><h2>OpenWeb Linux · XFCE</h2><p>Ubuntu 24.04 LTS · x86-64</p></div><span class="status-pill" id="boot-pill">LISTO PARA ARRANCAR</span></div>
+<div class="settings"><label for="memory">Memoria virtual</label><select id="memory"><option value="1024">1024 MB</option><option value="1536" selected>1536 MB · Recomendado</option><option value="2048">2048 MB</option><option value="3072">3072 MB</option></select></div>
+<button class="boot-button" id="boot">⏻ &nbsp; Iniciar sistema</button>
+<p class="requirements">El navegador solicitará pantalla completa al iniciar. La primera carga descarga la imagen de Linux (aprox. 3 GB).</p>
+</div><p class="boot-status" id="system-state">Sistema apagado</p>
+</section>
+<section class="machine hidden" id="machine" aria-label="Escritorio de OpenWeb Linux">
+<div class="machine-bar"><div class="machine-title"><span class="live-dot"></span><b>OpenWeb Linux</b><span class="machine-subtitle">XFCE · Ubuntu 24.04</span></div><div class="machine-actions"><button id="pause" class="tool-button" disabled>Pausar</button><button id="fullscreen" class="tool-button">Pantalla completa</button><button id="stop" class="tool-button danger" disabled>Apagar</button></div></div>
+<div class="screen-frame"><div id="screen_container" class="screen-container"><div class="screen-placeholder">Preparando hardware virtual…</div><canvas></canvas></div></div>
+<div class="machine-footer"><span id="runtime-status">Iniciando…</span><span id="runtime-stats">x86-64 · 1 vCPU</span></div>
+</section>
+<div class="system-notice" id="notice" role="status" aria-live="polite"><span id="notice-text">OpenWeb Linux funciona dentro del navegador. Los archivos del equipo anfitrión permanecen aislados.</span></div>
+</main></body></html>
