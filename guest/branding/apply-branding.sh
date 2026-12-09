@@ -92,6 +92,16 @@ cat > "$ROOT/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml" <<'XML'
 </channel>
 XML
 
+install -d "$ROOT/etc/lightdm/lightdm-gtk-greeter.conf.d"
+cat > "$ROOT/etc/lightdm/lightdm-gtk-greeter.conf.d/50-openweb-linux.conf" <<'GREETER'
+[greeter]
+background=/usr/share/backgrounds/openweb-linux/openweb-default.svg
+user-background=false
+theme-name=OpenWeb-Dark
+icon-theme-name=Papirus-Dark
+font-name=Inter 10
+GREETER
+
 cat > "$ROOT/etc/os-release" <<EOF
 NAME="OpenWeb Linux"
 VERSION="$VERSION (Ubuntu 24.04 LTS base)"
