@@ -18,24 +18,30 @@ jobs:
         run: |
           bash -n local/build-rootfs.sh
           bash -n local/first-boot-setup.sh
-      - name: Check workspace subsystem JavaScript
+      - name: Check JavaScript syntax
         run: |
           node --check core/workspaces/workspace-store.js
           node --check core/workspaces/github-sync.js
+          node --check web/os.js
       - name: Test workspace storage path validation
         run: node --test core/workspaces/workspace-store.test.mjs
-      - name: Validate release metadata
-        run: python3 -m json.tool shared/release.json >/dev/null
-      - name: Check core files
+      - name: Validate JSON metadata
+        run: |
+          python3 -m json.tool shared/release.json >/dev/null
+          python3 -m json.tool web/profiles/openweb-xubuntu-24.04.json >/dev/null
+      - name: Check required OS files
         run: |
           test -s README.md
-          test -s core/README.md
           test -s core/workspaces/workspace-store.js
           test -s core/workspaces/github-sync.js
           test -s core/workspaces/README.md
           test -s local/README.md
           test -s local/first-boot-setup.sh
-          test -s web/README.md
+          test -s web/index.html
+          test -s web/os.css
+          test -s web/os.js
+          test -s web/profiles/openweb-xubuntu-24.04.json
+          test -s web/THIRD_PARTY.md
           test -s docs/ARCHITECTURE.md
           test ! -e web/sync/index.html
           test ! -e web/sync/app.js
