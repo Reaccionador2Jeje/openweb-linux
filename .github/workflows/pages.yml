@@ -36,7 +36,7 @@ jobs:
             https://github.com/portlandhodl/v86_64/releases/download/latest/v86.wasm \
             --output web/vendor/v86/v86.wasm
           echo "135db10e8b0e045747d8962664f0dfd9260f1f7ee6483b8396cdde29bb2a9be7  web/vendor/v86/libv86.js" | sha256sum --check
-          echo "fc9e655c68eaf8aed50ccf987897bfb211ae793832b498a6d9c6a4733618ad2b7  web/vendor/v86/v86.wasm" | sha256sum --check
+          echo "fc9e655c68eaf8aed50ccf987897bfb211ae793832b498a6d9c6a4733618ad2b  web/vendor/v86/v86.wasm" | sha256sum --check
           curl --fail --location --retry 3 --retry-delay 2 \
             https://raw.githubusercontent.com/portlandhodl/v86_64/c394574477b57eadfc859f593b4aecb08fa37cb6/bios/seabios.bin \
             --output web/vendor/v86/seabios.bin
