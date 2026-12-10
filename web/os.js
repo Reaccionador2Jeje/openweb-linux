@@ -2,13 +2,10 @@
   "use strict";
 
   // Published x86-64 build artifacts; Pages build paths are not guaranteed.
-  const ENGINE_SCRIPT_URLS = [
-    "https://github.com/portlandhodl/v86_64/releases/download/latest/libv86.js",
-    "https://portlandhodl.github.io/v86_64/build/libv86.js"
-  ];
-  const VM_WASM = "https://github.com/portlandhodl/v86_64/releases/download/latest/v86.wasm";
-  const BIOS = "https://cdn.jsdelivr.net/gh/portlandhodl/v86_64@master/bios/seabios.bin";
-  const VGA_BIOS = "https://cdn.jsdelivr.net/gh/portlandhodl/v86_64@master/bios/vgabios.bin";
+  const ENGINE_SCRIPT_URLS = ["./vendor/v86/libv86.js"];
+  const VM_WASM = "./vendor/v86/v86.wasm";
+  const BIOS = "./vendor/v86/seabios.bin";
+  const VGA_BIOS = "./vendor/v86/vgabios.bin";
   const UBUNTU_ISO = "https://cdimage.ubuntu.com/xubuntu/releases/24.04.5/release/xubuntu-24.04.5-minimal-amd64.iso";
 
   const $ = (id) => document.getElementById(id);
@@ -182,6 +179,7 @@
         emulator = null;
       }
       running = false;
+      scriptPromise = null;
       showError(error instanceof Error ? error.message : "Error inesperado al iniciar el entorno.");
     }
   }
