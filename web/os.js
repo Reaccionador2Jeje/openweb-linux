@@ -29,7 +29,6 @@
   let stickyAlt = false;
   let pointerX = 0.5;
   let pointerY = 0.5;
-  let lastTouchY = null;
   const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
   document.body.classList.toggle("is-mobile", coarsePointer || window.innerWidth <= 700);
 
