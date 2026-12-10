@@ -41,3 +41,49 @@ body{background:radial-gradient(ellipse at 78% 28%,#20204b 0,transparent 38%),ra
 .tool-button{background:#1a2b46;border-color:#365176}
 .tool-button:hover{border-color:#58e6d2}
 .system-notice{color:#91a8c8}
+
+
+/* Responsive desktop + mobile shell */
+.device-hint{display:none;color:#91a8c8;font-size:11px;margin:-12px 0 18px}
+.machine-actions{flex-wrap:wrap}
+.screen-frame{width:100%;height:100%;min-width:0;min-height:0;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.screen-container{width:100%;height:100%;min-width:0;min-height:0;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.screen-container canvas{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;touch-action:pan-x pan-y}
+@media (pointer:coarse), (max-width:700px){
+  #os{padding:clamp(10px,3vw,18px)}
+  .device-hint{display:block}
+  .welcome{width:min(100%,520px)}
+  .welcome h1{font-size:clamp(32px,9vw,48px);letter-spacing:-1.8px}
+  .welcome .intro{font-size:13px;line-height:1.6}
+  .boot-card{padding:16px}
+  .boot-heading{align-items:flex-start;flex-direction:column}
+  .status-pill{white-space:normal}
+  .settings{align-items:stretch;flex-direction:column}
+  .settings select{width:100%;max-width:none;min-height:44px;font-size:14px}
+  .boot-button{min-height:50px;font-size:15px}
+  .requirements{font-size:11px}
+  body.is-running #os{padding:0}
+  .machine{width:100vw;height:100dvh;max-height:100dvh}
+  .machine-bar{gap:8px;padding:8px 10px}
+  .machine-title{font-size:12px}
+  .machine-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
+  .tool-button{min-height:42px;padding:9px 7px;font-size:11px;touch-action:manipulation}
+  .tool-button.danger{grid-column:span 2}
+  .screen-frame{flex:1 1 auto;height:auto;min-height:0;overflow:auto;padding:0}
+  .screen-container{height:100%;min-height:0;align-items:center;justify-content:center;overflow:auto}
+  .screen-container canvas{max-width:100%;max-height:100%;width:auto;height:auto}
+  .machine-footer{gap:8px;flex-wrap:wrap;padding:8px 10px;font-size:9px}
+  .system-notice{font-size:9px;bottom:6px}
+}
+@media (max-width:420px){
+  .machine-title .machine-subtitle{display:none}
+  .machine-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tool-button{font-size:10px}
+  .machine-footer{font-size:8px}
+}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  .machine-bar{padding:4px 8px}
+  .machine-actions{display:flex;width:auto}
+  .tool-button{min-height:34px;padding:5px 8px}
+  .machine-footer{padding:4px 8px}
+}
