@@ -1,11 +1,14 @@
 (() => {
   "use strict";
 
-  const ENGINE_BASE = "https://portlandhodl.github.io/v86_64";
-  const ENGINE_SCRIPT = ENGINE_BASE + "/build/libv86.js";
-  const VM_WASM = ENGINE_BASE + "/build/v86.wasm";
-  const BIOS = ENGINE_BASE + "/bios/seabios.bin";
-  const VGA_BIOS = ENGINE_BASE + "/bios/vgabios.bin";
+  // Published x86-64 build artifacts; Pages build paths are not guaranteed.
+  const ENGINE_SCRIPT_URLS = [
+    "https://github.com/portlandhodl/v86_64/releases/download/latest/libv86.js",
+    "https://portlandhodl.github.io/v86_64/build/libv86.js"
+  ];
+  const VM_WASM = "https://github.com/portlandhodl/v86_64/releases/download/latest/v86.wasm";
+  const BIOS = "https://cdn.jsdelivr.net/gh/portlandhodl/v86_64@master/bios/seabios.bin";
+  const VGA_BIOS = "https://cdn.jsdelivr.net/gh/portlandhodl/v86_64@master/bios/vgabios.bin";
   const UBUNTU_ISO = "https://cdimage.ubuntu.com/xubuntu/releases/24.04.5/release/xubuntu-24.04.5-minimal-amd64.iso";
 
   const $ = (id) => document.getElementById(id);
@@ -59,17 +62,45 @@
     ui.stop.disabled = true;
   }
 
+  function getV86Constructor() {
+    return window.V86 || window.V86Starter || null;
+  }
+
   function loadEngine() {
-    if (window.V86) return Promise.resolve();
+    if (getV86Constructor()) return Promise.resolve();
     if (scriptPromise) return scriptPromise;
-    scriptPromise = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = ENGINE_SCRIPT;
-      script.async = true;
-      script.onload = () => window.V86 ? resolve() : reject(new Error("El motor se descargó, pero no publicó la API V86."));
-      script.onerror = () => reject(new Error("No se pudo descargar el motor x86-64. Comprueba la conexión y vuelve a intentarlo."));
-      document.head.appendChild(script);
-    });
+    scriptPromise = (async () => {
+      const failures = [];
+      for (const source of ENGINE_SCRIPT_URLS) {
+        ui.runtime.textContent = "Descargando motor JavaScript…";
+        try {
+          await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            const timeout = window.setTimeout(() => {
+              script.remove();
+              reject(new Error("Tiempo agotado al descargar " + new URL(source).hostname));
+            }, 20000);
+            script.src = source;
+            script.async = true;
+            script.onload = () => {
+              window.clearTimeout(timeout);
+              if (getV86Constructor()) resolve();
+              else reject(new Error("El archivo se descargó, pero no expuso V86/V86Starter."));
+            };
+            script.onerror = () => {
+              window.clearTimeout(timeout);
+              script.remove();
+              reject(new Error("No se pudo cargar " + new URL(source).hostname));
+            };
+            document.head.appendChild(script);
+          });
+          return;
+        } catch (error) {
+          failures.push(error.message);
+        }
+      }
+      throw new Error("No se pudo cargar el motor x86-64 desde sus dos ubicaciones. " + failures.join(" · "));
+    })();
     return scriptPromise;
   }
 
@@ -80,15 +111,18 @@
     ui.welcome.classList.add("hidden");
     ui.machine.classList.remove("hidden");
     document.body.classList.add("is-running");
-    ui.screen.innerHTML = '<div class="screen-placeholder">Descargando motor WebAssembly…</div><canvas></canvas>';
-    status("Cargando motor x86-64");
+    ui.screen.innerHTML = '<div class="screen-placeholder">Conectando con el motor x86-64…</div><canvas></canvas>';
+    status("Descargando motor JavaScript");
     ui.notice.textContent = "OpenWeb Linux está cargando su entorno Linux dentro del navegador.";
 
     try {
       await loadEngine();
+      const V86Constructor = getV86Constructor();
+      if (!V86Constructor) throw new Error("El motor x86-64 no está disponible después de la descarga.");
       const memoryMB = Number(ui.memory.value);
-      ui.screen.innerHTML = '<div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas style="display:none"></canvas>';
-      emulator = new window.V86({
+      ui.screen.innerHTML = '<div class="screen-placeholder">Motor listo. Descargando núcleo WebAssembly y BIOS…</div><canvas style="display:none"></canvas>';
+      status("Descargando núcleo WebAssembly y BIOS");
+      emulator = new V86Constructor({
         wasm_path: VM_WASM,
         memory_size: memoryMB * 1024 * 1024,
         vga_memory_size: 16 * 1024 * 1024,
@@ -101,13 +135,24 @@
         autostart: true
       });
 
+      let readyTimer = window.setTimeout(() => {
+        if (!running) {
+          try { emulator && emulator.stop(); } catch (_) {}
+          emulator = null;
+          running = false;
+          showError("El motor no terminó de inicializarse en 90 segundos. Revisa la conexión o vuelve a intentarlo. Si vuelve a ocurrir, puede que el navegador esté bloqueando el archivo WebAssembly o la BIOS.");
+        }
+      }, 90000);
       emulator.add_listener("download-progress", (event) => {
-        if (event && event.lengthComputable && event.total > 1000000) {
-          const percent = Math.round(event.loaded / event.total * 100);
-          ui.runtime.textContent = "Descargando " + (event.file_name || "imagen del sistema") + " · " + percent + "%";
+        if (event && event.lengthComputable && event.total > 0) {
+          const percent = Math.min(100, Math.round(event.loaded / event.total * 100));
+          const filename = event.file_name || "recurso del emulador";
+          ui.runtime.textContent = "Descargando " + filename + " · " + percent + "%";
+          ui.screen.querySelector(".screen-placeholder")?.replaceChildren(document.createTextNode("Descargando " + filename + " · " + percent + "%"));
         }
       });
       emulator.add_listener("emulator-ready", () => {
+        window.clearTimeout(readyTimer);
         running = true;
         paused = false;
         status("Máquina virtual iniciada; arrancando Ubuntu", "running");
@@ -121,6 +166,7 @@
         if (typeof emulator.keyboard_set_enabled === "function") emulator.keyboard_set_enabled(true);
       });
       emulator.add_listener("emulator-stopped", () => {
+        window.clearTimeout(readyTimer);
         if (paused) return;
         running = false;
         status("Sistema apagado", "ready");
