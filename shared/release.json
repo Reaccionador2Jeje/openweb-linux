@@ -18,11 +18,11 @@
       "status": "experimental-boot-prototype",
       "runtimeVerified": false,
       "emulator": "v86_64",
-      "guest": "OpenWeb Linux XFCE 0.3 (Xubuntu 24.04.5 base; custom image pending)",
+      "guest": "OpenWeb Linux XFCE 0.3 (Xubuntu 24.04.5 base; branded image built, browser integration pending)",
       "defaultMemoryMiB": 1536,
       "networking": "pending",
       "persistentGuestStorage": "pending",
-      "blocker": "Cross-origin runtime delivery and full desktop boot must be verified in the deployed browser"
+      "blocker": "The branded guest image is larger than 2 GiB and currently only retained as a 14-day workflow artifact; permanent browser delivery and full desktop boot remain unverified"
     }
   },
   "desktop": {
@@ -33,6 +33,6 @@
       "#8d7bff"
     ],
     "identityPackage": "guest/branding",
-    "status": "branding-package-created-not-yet-in-boot-image"
+    "status": "applied-to-built-guest-image-not-yet-boot-verified"
   }
 }
