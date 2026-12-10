@@ -288,38 +288,50 @@
   ui.leftClick.addEventListener("click", () => clickPointer(0));
   ui.rightClick.addEventListener("click", () => clickPointer(2));
 
+  const activePointers = new Set();
   let activePointer = null;
   let lastTouchX = null;
+  let lastTouchY = null;
   let pointerMoved = false;
+  let multiTouch = false;
   let multiTouchY = null;
   ui.trackpad.addEventListener("pointerdown", event => {
-    activePointer = event.pointerId;
-    pointerMoved = false;
-    lastTouchX = event.clientX;
-    lastTouchY = event.clientY;
-    ui.trackpad.setPointerCapture(event.pointerId);
-    if (event.pointerType === "mouse") return;
-    event.preventDefault();
+    activePointers.add(event.pointerId);
+    if (activePointers.size === 1) {
+      activePointer = event.pointerId;
+      pointerMoved = false;
+      lastTouchX = event.clientX;
+      lastTouchY = event.clientY;
+    } else {
+      multiTouch = true;
+      activePointer = null;
+    }
+    try { ui.trackpad.setPointerCapture(event.pointerId); } catch (_) {}
+    if (event.pointerType !== "mouse") event.preventDefault();
   });
   ui.trackpad.addEventListener("pointermove", event => {
-    if (activePointer !== event.pointerId) return;
-    if (event.pointerType !== "mouse" && event.pointerType !== "pen" && event.pointerType !== "") return;
+    if (multiTouch || activePointer !== event.pointerId) return;
     const dx = lastTouchX === null ? 0 : event.clientX - lastTouchX;
     const dy = lastTouchY === null ? 0 : event.clientY - lastTouchY;
     if (Math.abs(dx) + Math.abs(dy) > 2) pointerMoved = true;
     movePointer(dx, dy);
     lastTouchX = event.clientX;
     lastTouchY = event.clientY;
-    event.preventDefault();
+    if (event.pointerType !== "mouse") event.preventDefault();
   });
-  ui.trackpad.addEventListener("pointerup", event => {
-    if (activePointer !== event.pointerId) return;
-    activePointer = null;
-    if (event.pointerType !== "mouse" && !pointerMoved) clickPointer(0);
-    lastTouchX = null;
-    lastTouchY = null;
-  });
-  ui.trackpad.addEventListener("pointercancel", () => { activePointer = null; lastTouchY = null; });
+  function releasePointer(event) {
+    const wasSingleTouch = !multiTouch && activePointers.size === 1 && activePointer === event.pointerId;
+    if (wasSingleTouch && event.pointerType !== "mouse" && !pointerMoved) clickPointer(0);
+    activePointers.delete(event.pointerId);
+    if (activePointers.size === 0) {
+      activePointer = null;
+      lastTouchX = null;
+      lastTouchY = null;
+      multiTouch = false;
+    }
+  }
+  ui.trackpad.addEventListener("pointerup", releasePointer);
+  ui.trackpad.addEventListener("pointercancel", releasePointer);
   ui.trackpad.addEventListener("touchstart", event => {
     if (event.touches.length === 2) multiTouchY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
   }, {passive:true});
