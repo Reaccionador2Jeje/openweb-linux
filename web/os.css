@@ -90,3 +90,35 @@ body{background:radial-gradient(ellipse at 78% 28%,#20204b 0,transparent 38%),ra
 
 .screen-container.screen-fit canvas{max-width:none;max-height:none}
 @media(pointer:coarse),(max-width:700px){.screen-container.screen-fit{justify-content:flex-start;align-items:flex-start}}
+
+
+/* OpenWeb Touch Controls */
+.touch-tools{display:none;flex:0 0 auto;background:#0b1728;border-top:1px solid #29405e;padding:8px 10px;max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+.touch-toolbar{display:flex;gap:8px;margin-bottom:8px}
+.touch-tool{border:1px solid #365176;background:#172943;color:#dceaff;border-radius:9px;padding:9px 12px;font:600 11px Manrope,system-ui,sans-serif;min-height:38px;touch-action:manipulation}
+.touch-tool.active,.touch-tool.modifier-active{background:#174b50;border-color:#58e6d2;color:#b8fff4}
+.trackpad-surface{height:104px;border:1px dashed #4a668b;border-radius:12px;background:radial-gradient(ellipse at center,#182d48,#0c1728);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#d4e5fa;font-size:12px;touch-action:none;user-select:none}
+.trackpad-surface small{color:#8fa6c6;font-size:10px}
+.mouse-actions{display:flex;gap:8px;margin-top:8px}
+.mouse-actions .touch-tool{flex:1}
+.keyboard-panel{display:flex;flex-direction:column;gap:6px}
+.keyboard-row{display:flex;justify-content:center;gap:4px}
+.keyboard-row button{flex:1;min-width:0;min-height:38px;padding:4px 2px;border:1px solid #344d70;border-radius:7px;background:#172943;color:#e8f1ff;font:600 12px Manrope,system-ui,sans-serif;touch-action:manipulation}
+.keyboard-row button:active{background:#1b6665;border-color:#58e6d2}
+.keyboard-row .space-key{flex:4}
+.keyboard-bottom button{font-size:10px}
+.keyboard-hint{font-size:10px;color:#90a7c8;margin:2px 0 0;text-align:center}
+@media(pointer:coarse),(max-width:700px){
+  .touch-tools{display:block}
+  body.is-running .machine{height:100dvh;max-height:100dvh}
+  body.is-running .screen-frame{flex:1 1 auto;min-height:90px}
+  body.is-running .screen-container{min-height:90px}
+  body.is-running .touch-tools{max-height:38dvh}
+  body.is-running .machine-footer{min-height:28px}
+}
+@media(max-width:390px){
+  .keyboard-row{gap:3px}
+  .keyboard-row button{min-height:35px;font-size:10px}
+  .touch-tool{padding:8px 9px;font-size:10px}
+  .trackpad-surface{height:88px}
+}
