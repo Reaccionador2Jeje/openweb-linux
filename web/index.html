@@ -19,6 +19,40 @@
 <section class="machine hidden" id="machine" aria-label="Escritorio de OpenWeb Linux">
 <div class="machine-bar"><div class="machine-title"><span class="live-dot"></span><b>OpenWeb Linux</b><span class="machine-subtitle">XFCE · Ubuntu 24.04</span></div><div class="machine-actions"><button id="pause" class="tool-button" disabled>Pausar</button><button id="fullscreen" class="tool-button">Pantalla completa</button><button id="fit-screen" class="tool-button" type="button">Ajustar pantalla</button><button id="stop" class="tool-button danger" disabled>Apagar</button></div></div>
 <div class="screen-frame" id="screen-frame"><div id="screen_container" class="screen-container"><div class="screen-placeholder">Preparando hardware virtual…</div><canvas></canvas></div></div>
+<div class="touch-tools" id="touch-tools" aria-label="Controles táctiles">
+  <div class="touch-toolbar">
+    <button class="touch-tool active" id="show-trackpad" type="button" aria-pressed="true">⌖ Panel táctil</button>
+    <button class="touch-tool" id="show-keyboard" type="button" aria-pressed="false">⌨ Teclado</button>
+  </div>
+  <section class="trackpad-panel" id="trackpad-panel">
+    <div class="trackpad-surface" id="trackpad-surface" role="application" aria-label="Panel táctil: desliza para mover el puntero, toca para hacer clic">
+      <span>Desliza aquí para mover el puntero</span>
+      <small>Tocar: clic izquierdo · Dos dedos: desplazamiento</small>
+    </div>
+    <div class="mouse-actions">
+      <button class="touch-tool" id="left-click" type="button">Clic izquierdo</button>
+      <button class="touch-tool" id="right-click" type="button">Clic derecho</button>
+    </div>
+  </section>
+  <section class="keyboard-panel hidden" id="keyboard-panel" aria-label="Teclado virtual">
+    <div class="keyboard-row">
+      <button data-key="ESC">Esc</button><button data-key="TAB">Tab</button><button data-key="CTRL">Ctrl</button><button data-key="ALT">Alt</button><button data-key="SHIFT">⇧</button><button data-key="BACKSPACE">⌫</button><button data-key="ENTER">↵</button>
+    </div>
+    <div class="keyboard-row">
+      <button data-key="Q">Q</button><button data-key="W">W</button><button data-key="E">E</button><button data-key="R">R</button><button data-key="T">T</button><button data-key="Y">Y</button><button data-key="U">U</button><button data-key="I">I</button><button data-key="O">O</button><button data-key="P">P</button>
+    </div>
+    <div class="keyboard-row">
+      <button data-key="A">A</button><button data-key="S">S</button><button data-key="D">D</button><button data-key="F">F</button><button data-key="G">G</button><button data-key="H">H</button><button data-key="J">J</button><button data-key="K">K</button><button data-key="L">L</button><button data-key="Ñ">Ñ</button>
+    </div>
+    <div class="keyboard-row">
+      <button data-key="Z">Z</button><button data-key="X">X</button><button data-key="C">C</button><button data-key="V">V</button><button data-key="B">B</button><button data-key="N">N</button><button data-key="M">M</button><button data-key="UP">↑</button><button data-key="DOWN">↓</button>
+    </div>
+    <div class="keyboard-row keyboard-bottom">
+      <button data-key="LEFT">←</button><button data-key="SPACE" class="space-key">Espacio</button><button data-key="RIGHT">→</button><button data-key="DELETE">Del</button>
+    </div>
+    <p class="keyboard-hint" id="keyboard-hint">Pulsa una tecla para enviarla al sistema Linux.</p>
+  </section>
+</div>
 <div class="machine-footer"><span id="runtime-status">Iniciando…</span><span id="runtime-stats">x86-64 · 1 vCPU</span></div>
 </section>
 <div class="system-notice" id="notice" role="status" aria-live="polite"><span id="notice-text">OpenWeb Linux funciona dentro del navegador. Los archivos del equipo anfitrión permanecen aislados.</span></div>
