@@ -13,18 +13,42 @@
     welcome: $("welcome"), machine: $("machine"), screen: $("screen_container"),
     boot: $("boot"), pause: $("pause"), stop: $("stop"), fullscreen: $("fullscreen"),
     state: $("system-state"), pill: $("boot-pill"), memory: $("memory"),
-    runtime: $("runtime-status"), stats: $("runtime-stats"), notice: $("notice-text"), fit: $("fit-screen"), screenFrame: $("screen-frame")
+    runtime: $("runtime-status"), stats: $("runtime-stats"), notice: $("notice-text"),
+    fit: $("fit-screen"), trackpadButton: $("show-trackpad"), keyboardButton: $("show-keyboard"),
+    trackpadPanel: $("trackpad-panel"), keyboardPanel: $("keyboard-panel"),
+    trackpad: $("trackpad-surface"), leftClick: $("left-click"), rightClick: $("right-click"),
+    keyboardHint: $("keyboard-hint")
   };
 
   let emulator = null;
   let running = false;
   let paused = false;
-  let scriptPromise = null;\n  const coarsePointer = window.matchMedia("(pointer: coarse)").matches;\n  document.body.classList.toggle("is-mobile", coarsePointer || window.innerWidth <= 700);
+  let scriptPromise = null;
+  let stickyShift = false;
+  let stickyCtrl = false;
+  let stickyAlt = false;
+  let pointerX = 0.5;
+  let pointerY = 0.5;
+  let lastTouchY = null;
+  const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+  document.body.classList.toggle("is-mobile", coarsePointer || window.innerWidth <= 700);
+
+  const scan = {
+    Q:0x10,W:0x11,E:0x12,R:0x13,T:0x14,Y:0x15,U:0x16,I:0x17,O:0x18,P:0x19,
+    A:0x1E,S:0x1F,D:0x20,F:0x21,G:0x22,H:0x23,J:0x24,K:0x25,L:0x26,Ñ:0x27,
+    Z:0x2C,X:0x2D,C:0x2E,V:0x2F,B:0x30,N:0x31,M:0x32,
+    "1":0x02,"2":0x03,"3":0x04,"4":0x05,"5":0x06,"6":0x07,"7":0x08,"8":0x09,"9":0x0A,"0":0x0B,
+    ESC:0x01,TAB:0x0F,ENTER:0x1C,BACKSPACE:0x0E,SPACE:0x39,DELETE:0x53,
+    SHIFT:0x2A,CTRL:0x1D,ALT:0x38
+  };
+  const extended = {UP:0x48,DOWN:0x50,LEFT:0x4B,RIGHT:0x4D};
 
   function status(message, state = "loading") {
     ui.state.textContent = message;
     ui.runtime.textContent = message;
-    ui.pill.textContent = state === "ready" ? "LISTO PARA ARRANCAR" : state === "running" ? "SISTEMA EN EJECUCIÓN" : state === "error" ? "ERROR DE ARRANQUE" : "INICIANDO";
+    ui.pill.textContent = state === "ready" ? "LISTO PARA ARRANCAR" :
+      state === "running" ? "SISTEMA EN EJECUCIÓN" :
+      state === "error" ? "ERROR DE ARRANQUE" : "INICIANDO";
   }
 
   function showError(message) {
@@ -94,6 +118,8 @@
         ui.stop.disabled = false;
         ui.pause.textContent = "Pausar";
         ui.stats.textContent = "x86-64 · 1 vCPU · " + memoryMB + " MB RAM";
+        if (typeof emulator.mouse_set_enabled === "function") emulator.mouse_set_enabled(true);
+        if (typeof emulator.keyboard_set_enabled === "function") emulator.keyboard_set_enabled(true);
       });
       emulator.add_listener("emulator-stopped", () => {
         if (paused) return;
@@ -148,9 +174,92 @@
     ui.notice.textContent = "Sistema apagado. El guardado persistente de archivos y sesiones sigue en desarrollo.";
   }
 
+  function sendScan(code, isExtended = false) {
+    if (!emulator || !running || paused || typeof emulator.keyboard_send_scancodes !== "function") return;
+    const prefix = isExtended ? [0xE0] : [];
+    emulator.keyboard_send_scancodes([...prefix, code, ...prefix, code | 0x80]);
+  }
+
+  function sendKey(name) {
+    if (!emulator || !running || paused) {
+      ui.keyboardHint.textContent = "Inicia el sistema para enviar teclas.";
+      return;
+    }
+    if (name === "SHIFT") { stickyShift = !stickyShift; updateModifierButtons(); return; }
+    if (name === "CTRL") { stickyCtrl = !stickyCtrl; updateModifierButtons(); return; }
+    if (name === "ALT") { stickyAlt = !stickyAlt; updateModifierButtons(); return; }
+    const code = extended[name] || scan[name];
+    if (!code) return;
+    const codes = [];
+    if (stickyCtrl) codes.push(0x1D);
+    if (stickyAlt) codes.push(0x38);
+    if (stickyShift) codes.push(0x2A);
+    if (extended[name]) codes.push(0xE0);
+    codes.push(code);
+    if (extended[name]) codes.push(0xE0);
+    codes.push(code | 0x80);
+    if (stickyShift) codes.push(0xAA);
+    if (stickyAlt) codes.push(0xB8);
+    if (stickyCtrl) codes.push(0x9D);
+    emulator.keyboard_send_scancodes(codes);
+    ui.keyboardHint.textContent = "Tecla enviada: " + name;
+  }
+
+  function updateModifierButtons() {
+    document.querySelectorAll('[data-key="SHIFT"],[data-key="CTRL"],[data-key="ALT"]').forEach(button => {
+      const key = button.dataset.key;
+      const active = key === "SHIFT" ? stickyShift : key === "CTRL" ? stickyCtrl : stickyAlt;
+      button.classList.toggle("modifier-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function showControlPanel(which) {
+    const keyboard = which === "keyboard";
+    ui.keyboardPanel.classList.toggle("hidden", !keyboard);
+    ui.trackpadPanel.classList.toggle("hidden", keyboard);
+    ui.keyboardButton.classList.toggle("active", keyboard);
+    ui.trackpadButton.classList.toggle("active", !keyboard);
+    ui.keyboardButton.setAttribute("aria-pressed", String(keyboard));
+    ui.trackpadButton.setAttribute("aria-pressed", String(!keyboard));
+  }
+
+  function canvasElement() {
+    return ui.screen.querySelector("canvas");
+  }
+
+  function sendMouse(type, x = pointerX, y = pointerY, button = 0, extra = {}) {
+    const canvas = canvasElement();
+    if (!canvas || !running || !emulator || paused) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const clientX = rect.left + Math.max(0, Math.min(1, x)) * rect.width;
+    const clientY = rect.top + Math.max(0, Math.min(1, y)) * rect.height;
+    const event = new MouseEvent(type, {
+      bubbles: true, cancelable: true, view: window,
+      clientX, clientY, button, buttons: type === "mouseup" ? 0 : (button === 2 ? 2 : 1),
+      ...extra
+    });
+    canvas.dispatchEvent(event);
+  }
+
+  function movePointer(dx, dy) {
+    pointerX = Math.max(0, Math.min(1, pointerX + dx / 260));
+    pointerY = Math.max(0, Math.min(1, pointerY + dy / 180));
+    sendMouse("mousemove");
+  }
+
+  function clickPointer(button = 0) {
+    sendMouse("mousedown", pointerX, pointerY, button);
+    sendMouse("mouseup", pointerX, pointerY, button);
+    if (button === 2) sendMouse("contextmenu", pointerX, pointerY, 2);
+  }
+
   ui.boot.addEventListener("click", () => {
-    const request = document.documentElement.requestFullscreen?.();
-    if (request && typeof request.catch === "function") request.catch(() => {});
+    if (!coarsePointer && window.innerWidth > 700) {
+      const request = document.documentElement.requestFullscreen?.();
+      if (request && typeof request.catch === "function") request.catch(() => {});
+    }
     if (emulator && running) {
       stopSystem();
       startSystem();
@@ -160,12 +269,74 @@
   });
   ui.pause.addEventListener("click", pauseResume);
   ui.stop.addEventListener("click", stopSystem);
-  ui.fit.addEventListener("click", () => {\n    ui.screen.classList.toggle("screen-fit");\n    ui.fit.textContent = ui.screen.classList.contains("screen-fit") ? "Tamaño original" : "Ajustar pantalla";\n  });\n  window.addEventListener("resize", () => {\n    document.body.classList.toggle("is-mobile", coarsePointer || window.innerWidth <= 700);\n  });\n  ui.fullscreen.addEventListener("click", () => {
+  ui.fit.addEventListener("click", () => {
+    ui.screen.classList.toggle("screen-fit");
+    ui.fit.textContent = ui.screen.classList.contains("screen-fit") ? "Tamaño original" : "Ajustar pantalla";
+  });
+  ui.fullscreen.addEventListener("click", () => {
     if (emulator && typeof emulator.screen_go_fullscreen === "function") emulator.screen_go_fullscreen();
     else ui.screen.requestFullscreen?.();
   });
+  ui.trackpadButton.addEventListener("click", () => showControlPanel("trackpad"));
+  ui.keyboardButton.addEventListener("click", () => showControlPanel("keyboard"));
+  document.querySelectorAll(".keyboard-row [data-key]").forEach(button => {
+    button.addEventListener("click", () => sendKey(button.dataset.key));
+  });
+  ui.leftClick.addEventListener("click", () => clickPointer(0));
+  ui.rightClick.addEventListener("click", () => clickPointer(2));
 
-  window.addEventListener("beforeunload", (event) => {
+  let activePointer = null;
+  ui.trackpad.addEventListener("pointerdown", event => {
+    activePointer = event.pointerId;
+    ui.trackpad.setPointerCapture(event.pointerId);
+    lastTouchY = event.clientY;
+    if (event.pointerType === "mouse") return;
+    event.preventDefault();
+  });
+  ui.trackpad.addEventListener("pointermove", event => {
+    if (activePointer !== event.pointerId) return;
+    const dx = event.movementX || 0;
+    const dy = event.movementY || 0;
+    movePointer(dx, dy);
+    lastTouchY = event.clientY;
+    event.preventDefault();
+  });
+  ui.trackpad.addEventListener("pointerup", event => {
+    if (activePointer !== event.pointerId) return;
+    activePointer = null;
+    if (event.pointerType !== "mouse") clickPointer(0);
+    lastTouchY = null;
+  });
+  ui.trackpad.addEventListener("pointercancel", () => { activePointer = null; lastTouchY = null; });
+  ui.trackpad.addEventListener("wheel", event => {
+    const canvas = canvasElement();
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    canvas.dispatchEvent(new WheelEvent("wheel", {
+      bubbles:true,cancelable:true,clientX:rect.left + rect.width * pointerX,
+      clientY:rect.top + rect.height * pointerY,deltaX:event.deltaX,deltaY:event.deltaY,
+      deltaMode:event.deltaMode
+    }));
+    event.preventDefault();
+  }, {passive:false});
+
+  window.addEventListener("keydown", event => {
+    if (!running || paused || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+    const key = event.key.length === 1 ? event.key.toUpperCase() : ({
+      "Escape":"ESC","Enter":"ENTER","Backspace":"BACKSPACE","Tab":"TAB"," ":"SPACE",
+      "ArrowUp":"UP","ArrowDown":"DOWN","ArrowLeft":"LEFT","ArrowRight":"RIGHT","Delete":"DELETE"
+    }[event.key] || "");
+    if (key && (scan[key] || extended[key])) {
+      event.preventDefault();
+      sendKey(key);
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    document.body.classList.toggle("is-mobile", coarsePointer || window.innerWidth <= 700);
+  });
+
+  window.addEventListener("beforeunload", event => {
     if (emulator && running) {
       event.preventDefault();
       event.returnValue = "OpenWeb Linux está en ejecución. Apaga la máquina antes de cerrar la pestaña.";
@@ -173,4 +344,5 @@
   });
 
   status("Sistema apagado", "ready");
+  showControlPanel("trackpad");
 })();
