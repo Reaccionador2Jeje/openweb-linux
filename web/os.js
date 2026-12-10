@@ -13,13 +13,13 @@
     welcome: $("welcome"), machine: $("machine"), screen: $("screen_container"),
     boot: $("boot"), pause: $("pause"), stop: $("stop"), fullscreen: $("fullscreen"),
     state: $("system-state"), pill: $("boot-pill"), memory: $("memory"),
-    runtime: $("runtime-status"), stats: $("runtime-stats"), notice: $("notice-text")
+    runtime: $("runtime-status"), stats: $("runtime-stats"), notice: $("notice-text"), fit: $("fit-screen"), screenFrame: $("screen-frame")
   };
 
   let emulator = null;
   let running = false;
   let paused = false;
-  let scriptPromise = null;
+  let scriptPromise = null;\n  const coarsePointer = window.matchMedia("(pointer: coarse)").matches;\n  document.body.classList.toggle("is-mobile", coarsePointer || window.innerWidth <= 700);
 
   function status(message, state = "loading") {
     ui.state.textContent = message;
@@ -160,7 +160,7 @@
   });
   ui.pause.addEventListener("click", pauseResume);
   ui.stop.addEventListener("click", stopSystem);
-  ui.fullscreen.addEventListener("click", () => {
+  ui.fit.addEventListener("click", () => {\n    ui.screen.classList.toggle("screen-fit");\n    ui.fit.textContent = ui.screen.classList.contains("screen-fit") ? "Tamaño original" : "Ajustar pantalla";\n  });\n  window.addEventListener("resize", () => {\n    document.body.classList.toggle("is-mobile", coarsePointer || window.innerWidth <= 700);\n  });\n  ui.fullscreen.addEventListener("click", () => {
     if (emulator && typeof emulator.screen_go_fullscreen === "function") emulator.screen_go_fullscreen();
     else ui.screen.requestFullscreen?.();
   });
