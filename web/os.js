@@ -180,7 +180,7 @@
     emulator.keyboard_send_scancodes([...prefix, code, ...prefix, code | 0x80]);
   }
 
-  function sendKey(name) {
+  function sendKey(name, modifiers = {}) {
     if (!emulator || !running || paused) {
       ui.keyboardHint.textContent = "Inicia el sistema para enviar teclas.";
       return;
@@ -191,16 +191,19 @@
     const code = extended[name] || scan[name];
     if (!code) return;
     const codes = [];
-    if (stickyCtrl) codes.push(0x1D);
-    if (stickyAlt) codes.push(0x38);
-    if (stickyShift) codes.push(0x2A);
+    const useCtrl = stickyCtrl || modifiers.ctrlKey;
+    const useAlt = stickyAlt || modifiers.altKey;
+    const useShift = stickyShift || modifiers.shiftKey;
+    if (useCtrl) codes.push(0x1D);
+    if (useAlt) codes.push(0x38);
+    if (useShift) codes.push(0x2A);
     if (extended[name]) codes.push(0xE0);
     codes.push(code);
     if (extended[name]) codes.push(0xE0);
     codes.push(code | 0x80);
-    if (stickyShift) codes.push(0xAA);
-    if (stickyAlt) codes.push(0xB8);
-    if (stickyCtrl) codes.push(0x9D);
+    if (useShift) codes.push(0xAA);
+    if (useAlt) codes.push(0xB8);
+    if (useCtrl) codes.push(0x9D);
     emulator.keyboard_send_scancodes(codes);
     ui.keyboardHint.textContent = "Tecla enviada: " + name;
   }
@@ -286,49 +289,73 @@
   ui.rightClick.addEventListener("click", () => clickPointer(2));
 
   let activePointer = null;
+  let lastTouchX = null;
+  let pointerMoved = false;
+  let multiTouchY = null;
   ui.trackpad.addEventListener("pointerdown", event => {
     activePointer = event.pointerId;
-    ui.trackpad.setPointerCapture(event.pointerId);
+    pointerMoved = false;
+    lastTouchX = event.clientX;
     lastTouchY = event.clientY;
+    ui.trackpad.setPointerCapture(event.pointerId);
     if (event.pointerType === "mouse") return;
     event.preventDefault();
   });
   ui.trackpad.addEventListener("pointermove", event => {
     if (activePointer !== event.pointerId) return;
-    const dx = event.movementX || 0;
-    const dy = event.movementY || 0;
+    if (event.pointerType !== "mouse" && event.pointerType !== "pen" && event.pointerType !== "") return;
+    const dx = lastTouchX === null ? 0 : event.clientX - lastTouchX;
+    const dy = lastTouchY === null ? 0 : event.clientY - lastTouchY;
+    if (Math.abs(dx) + Math.abs(dy) > 2) pointerMoved = true;
     movePointer(dx, dy);
+    lastTouchX = event.clientX;
     lastTouchY = event.clientY;
     event.preventDefault();
   });
   ui.trackpad.addEventListener("pointerup", event => {
     if (activePointer !== event.pointerId) return;
     activePointer = null;
-    if (event.pointerType !== "mouse") clickPointer(0);
+    if (event.pointerType !== "mouse" && !pointerMoved) clickPointer(0);
+    lastTouchX = null;
     lastTouchY = null;
   });
   ui.trackpad.addEventListener("pointercancel", () => { activePointer = null; lastTouchY = null; });
-  ui.trackpad.addEventListener("wheel", event => {
+  ui.trackpad.addEventListener("touchstart", event => {
+    if (event.touches.length === 2) multiTouchY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+  }, {passive:true});
+  ui.trackpad.addEventListener("touchmove", event => {
+    if (event.touches.length !== 2 || multiTouchY === null) return;
+    const nextY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+    const deltaY = multiTouchY - nextY;
+    multiTouchY = nextY;
+    dispatchWheel(deltaY);
+    event.preventDefault();
+  }, {passive:false});
+  ui.trackpad.addEventListener("touchend", () => { multiTouchY = null; });
+  function dispatchWheel(deltaY) {
     const canvas = canvasElement();
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
     canvas.dispatchEvent(new WheelEvent("wheel", {
       bubbles:true,cancelable:true,clientX:rect.left + rect.width * pointerX,
-      clientY:rect.top + rect.height * pointerY,deltaX:event.deltaX,deltaY:event.deltaY,
-      deltaMode:event.deltaMode
+      clientY:rect.top + rect.height * pointerY,deltaX:0,deltaY,
+      deltaMode:WheelEvent.DOM_DELTA_PIXEL
     }));
+  }
+  ui.trackpad.addEventListener("wheel", event => {
+    dispatchWheel(event.deltaY);
     event.preventDefault();
   }, {passive:false});
 
   window.addEventListener("keydown", event => {
     if (!running || paused || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
-    const key = event.key.length === 1 ? event.key.toUpperCase() : ({
+    const key = ({
       "Escape":"ESC","Enter":"ENTER","Backspace":"BACKSPACE","Tab":"TAB"," ":"SPACE",
       "ArrowUp":"UP","ArrowDown":"DOWN","ArrowLeft":"LEFT","ArrowRight":"RIGHT","Delete":"DELETE"
-    }[event.key] || "");
+    }[event.key] || (event.key.length === 1 ? event.key.toUpperCase() : ""));
     if (key && (scan[key] || extended[key])) {
       event.preventDefault();
-      sendKey(key);
+      sendKey(key, {shiftKey:event.shiftKey,ctrlKey:event.ctrlKey,altKey:event.altKey});
     }
   });
 
