@@ -75,7 +75,7 @@
             const script = document.createElement("script");
             const timeout = window.setTimeout(() => {
               script.remove();
-              reject(new Error("Tiempo agotado al descargar " + new URL(source).hostname));
+              reject(new Error("Tiempo agotado al descargar " + new URL(source, window.location.href).hostname));
             }, 20000);
             script.src = source;
             script.async = true;
@@ -87,7 +87,7 @@
             script.onerror = () => {
               window.clearTimeout(timeout);
               script.remove();
-              reject(new Error("No se pudo cargar " + new URL(source).hostname));
+              reject(new Error("No se pudo cargar " + new URL(source, window.location.href).hostname));
             };
             document.head.appendChild(script);
           });
@@ -96,7 +96,7 @@
           failures.push(error.message);
         }
       }
-      throw new Error("No se pudo cargar el motor x86-64 desde sus dos ubicaciones. " + failures.join(" · "));
+      throw new Error("No se pudo cargar el motor x86-64 desde el servidor de OpenWeb Linux. " + failures.join(" · "));
     })();
     return scriptPromise;
   }
