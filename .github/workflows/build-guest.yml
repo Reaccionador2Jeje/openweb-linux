@@ -6,7 +6,6 @@ on:
     paths:
       - "guest/branding/**"
       - "guest/build-custom-iso.sh"
-      - ".github/workflows/build-guest.yml"
   workflow_dispatch:
     inputs:
       version:
@@ -41,29 +40,29 @@ jobs:
       - name: Build branded Xubuntu-based guest
         env:
           OPENWEB_VERSION: ${{ inputs.version || '0.3.0' }}
-          OPENWEB_OUTPUT_ISO: ${{ runner.temp }}/openweb-linux-xfce-${{ inputs.version }}-amd64.iso
+          OPENWEB_OUTPUT_ISO: ${{ runner.temp }}/openweb-linux-xfce-${{ inputs.version || '0.3.0' }}-amd64.iso
         run: |
           sudo --preserve-env=OPENWEB_VERSION,OPENWEB_OUTPUT_ISO bash guest/build-custom-iso.sh
       - name: Generate checksums
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ inputs.version || '0.3.0' }}
         run: |
           cd "$RUNNER_TEMP"
           sha256sum "openweb-linux-xfce-$VERSION-amd64.iso" > "openweb-linux-xfce-$VERSION-amd64.iso.sha256"
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: openweb-linux-xfce-${{ inputs.version }}-amd64
+          name: openweb-linux-xfce-${{ inputs.version || '0.3.0' }}-amd64
           path: |
-            ${{ runner.temp }}/openweb-linux-xfce-${{ inputs.version }}-amd64.iso
-            ${{ runner.temp }}/openweb-linux-xfce-${{ inputs.version }}-amd64.iso.sha256
+            ${{ runner.temp }}/openweb-linux-xfce-${{ inputs.version || '0.3.0' }}-amd64.iso
+            ${{ runner.temp }}/openweb-linux-xfce-${{ inputs.version || '0.3.0' }}-amd64.iso.sha256
           retention-days: 14
           compression-level: 0
       - name: Publish GitHub Release asset when size permits
         if: github.event_name == 'push' || inputs.publish_release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ inputs.version || '0.3.0' }}
         run: |
           ISO="$RUNNER_TEMP/openweb-linux-xfce-$VERSION-amd64.iso"
           SIZE="$(stat -c '%s' "$ISO")"
